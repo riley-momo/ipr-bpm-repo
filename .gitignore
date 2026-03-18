@@ -1,0 +1,32 @@
+# Python caches/environments
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.venv/
+
+# Notebook checkpoints
+.ipynb_checkpoints/
+
+# OS/editor artifacts
+.DS_Store
+.vscode/
+
+# Build/runtime logs
+*.log
+
+# Large binary artifacts
+*.duckdb
+*.duckdb.wal
+*.jar
+
+# Generated HTML outputs
+*.html
+input/data/**/*.html
+
+# Keep sample/static web assets tracked under these folders
+!graph_viz/**/*.html
+!graph_viz/**/*.css
+!graph_viz/**/*.js
+!lib/**/*.js
+!lib/**/*.css
