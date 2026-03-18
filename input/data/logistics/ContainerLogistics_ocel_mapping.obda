@@ -1,0 +1,26 @@
+[PrefixDeclaration]
+ex:		http://www.example.com/
+ocel:		https://stl.mie.utoronto.ca/ontologies/ocel/
+rdf:		http://www.w3.org/1999/02/22-rdf-syntax-ns#
+rdfs:		http://www.w3.org/2000/01/rdf-schema#
+xsd:		http://www.w3.org/2001/XMLSchema#
+
+[MappingDeclaration] @collection [[
+
+mappingId	events
+target		ex:{eid} a ocel:Event ; ocel:hasActivity {activity} ; ocel:timestamp {timestamp} .
+source		SELECT * FROM log_events
+
+mappingId	e2o
+target		ex:{eid} ocel:involves ex:obj_{object_id}_{object_type} .
+source		SELECT eid, object_type, object_id FROM log_e2o
+
+mappingId	objects
+target		ex:obj_{object_id}_{object_type} a ocel:Object ; ocel:hasType {object_type} ; ocel:hasId {object_id} .
+source		SELECT DISTINCT object_type, object_id FROM log_e2o
+
+mappingId	o2o
+target		ex:obj_{oid1} ocel:relatedVia {eid} ex:obj_{oid2} .
+source		SELECT oid1, oid2, event_id as eid FROM log_o2o
+
+]]

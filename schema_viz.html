@@ -1,0 +1,127 @@
+<html>
+    <head>
+        <meta charset="utf-8">
+        
+            <script src="lib/bindings/utils.js"></script>
+            <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.2/dist/dist/vis-network.min.css" integrity="sha512-WgxfT5LWjfszlPHXRmBWHkV2eceiWTOBvrKCNbdgDYTHrT2AeLCGbF4sZlZw3UMN3WtL0tGUoIAKsu8mllg/XA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.2/dist/vis-network.min.js" integrity="sha512-LnvoEWDFrqGHlHmDD2101OrLcbsfkrzoSpvtSQtxK3RMnRV0eOkhhBN2dXHKRrUU8p2DGRTk35n4O8nWSVe1mQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+            
+        
+<center>
+<h1></h1>
+</center>
+
+<!-- <link rel="stylesheet" href="../node_modules/vis/dist/vis.min.css" type="text/css" />
+<script type="text/javascript" src="../node_modules/vis/dist/vis.js"> </script>-->
+        <link
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/css/bootstrap.min.css"
+          rel="stylesheet"
+          integrity="sha384-eOJMYsd53ii+scO/bJGFsiCZc+5NDVN2yr8+0RDqr0Ql0h+rP48ckxlpbzKgwra6"
+          crossorigin="anonymous"
+        />
+        <script
+          src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/js/bootstrap.bundle.min.js"
+          integrity="sha384-JEW9xMcG8R+pH31jmWH6WWP0WintQrMb4s7ZOdauHnUtxwoG2vI5DkLtS3qm9Ekf"
+          crossorigin="anonymous"
+        ></script>
+
+
+        <center>
+          <h1></h1>
+        </center>
+        <style type="text/css">
+
+             #mynetwork {
+                 width: 100%;
+                 height: 800px;
+                 background-color: #ffffff;
+                 border: 1px solid lightgray;
+                 position: relative;
+                 float: left;
+             }
+
+             
+
+             
+
+             
+        </style>
+    </head>
+
+
+    <body>
+        <div class="card" style="width: 100%">
+            
+            
+            <div id="mynetwork" class="card-body"></div>
+        </div>
+
+        
+        
+
+        <script type="text/javascript">
+
+              // initialize global variables.
+              var edges;
+              var nodes;
+              var allNodes;
+              var allEdges;
+              var nodeColors;
+              var originalNodes;
+              var network;
+              var container;
+              var options, data;
+              var filter = {
+                  item : '',
+                  property : '',
+                  value : []
+              };
+
+              
+
+              
+
+              // This method is responsible for drawing the graph, returns the drawn network
+              function drawGraph() {
+                  var container = document.getElementById('mynetwork');
+
+                  
+
+                  // parsing and collecting nodes and edges from the python
+                  nodes = new vis.DataSet([{"borderColor": "#1a73e8", "borderWidth": 2, "color": "#E8F0FE", "font": {"color": "black"}, "id": "Container", "label": "Container\n(N=1999)", "shape": "dot", "title": "Object Type: Container\nMax Population: 1999", "value": 75.80721967633666}, {"borderColor": "#1a73e8", "borderWidth": 2, "color": "#E8F0FE", "font": {"color": "black"}, "id": "Forklift", "label": "Forklift\n(N=3)", "shape": "dot", "title": "Object Type: Forklift\nMax Population: 3", "value": 26.090354888959126}, {"borderColor": "#1a73e8", "borderWidth": 2, "color": "#E8F0FE", "font": {"color": "black"}, "id": "Handling_Unit", "label": "Handling_Unit\n(N=10553)", "shape": "dot", "title": "Object Type: Handling_Unit\nMax Population: 10553", "value": 89.11408171172491}, {"borderColor": "#1a73e8", "borderWidth": 2, "color": "#E8F0FE", "font": {"color": "black"}, "id": "Transport_Document", "label": "Transport_Document\n(N=594)", "shape": "dot", "title": "Object Type: Transport_Document\nMax Population: 594", "value": 66.10849124436504}, {"borderColor": "#1a73e8", "borderWidth": 2, "color": "#E8F0FE", "font": {"color": "black"}, "id": "Truck", "label": "Truck\n(N=6)", "shape": "dot", "title": "Object Type: Truck\nMax Population: 6", "value": 30.567281192442508}, {"borderColor": "#1a73e8", "borderWidth": 2, "color": "#E8F0FE", "font": {"color": "black"}, "id": "Vehicle", "label": "Vehicle\n(N=127)", "shape": "dot", "title": "Object Type: Vehicle\nMax Population: 127", "value": 53.816242111356935}, {"borderColor": "#1a73e8", "borderWidth": 2, "color": "#E8F0FE", "font": {"color": "black"}, "id": "Customer_Order", "label": "Customer_Order\n(N=594)", "shape": "dot", "title": "Object Type: Customer_Order\nMax Population: 594", "value": 66.10849124436504}]);
+                  edges = new vis.DataSet([{"arrowStrikethrough": false, "arrows": "to", "color": "#555555", "font": {"align": "top", "size": 10}, "from": "Container", "label": "Depart\n1...38 : 1...38", "title": "\u003cb\u003eEvent:\u003c/b\u003e Depart\u003cbr\u003e\u003cb\u003eContainer:\u003c/b\u003e N=1956\u003cbr\u003e\u003cb\u003eContainer:\u003c/b\u003e N=1956\u003cbr\u003e\u003cb\u003eCardinality Container -\u003e Container:\u003c/b\u003e 1...38\u003cbr\u003e\u003cb\u003eCardinality Container -\u003e Container:\u003c/b\u003e 1...38", "to": "Container"}, {"arrowStrikethrough": false, "arrows": "to", "color": "#555555", "font": {"align": "top", "size": 10}, "from": "Container", "label": "Order Empty Containers\n0...4 : 0...4", "title": "\u003cb\u003eEvent:\u003c/b\u003e Order Empty Containers\u003cbr\u003e\u003cb\u003eContainer:\u003c/b\u003e N=1999\u003cbr\u003e\u003cb\u003eContainer:\u003c/b\u003e N=1999\u003cbr\u003e\u003cb\u003eCardinality Container -\u003e Container:\u003c/b\u003e 0...4\u003cbr\u003e\u003cb\u003eCardinality Container -\u003e Container:\u003c/b\u003e 0...4", "to": "Container"}, {"arrowStrikethrough": false, "arrows": "to", "color": "#555555", "font": {"align": "top", "size": 10}, "from": "Container", "label": "Bring to Loading Bay\n1...1 : 651...665", "title": "\u003cb\u003eEvent:\u003c/b\u003e Bring to Loading Bay\u003cbr\u003e\u003cb\u003eContainer:\u003c/b\u003e N=1969\u003cbr\u003e\u003cb\u003eForklift:\u003c/b\u003e N=3\u003cbr\u003e\u003cb\u003eCardinality Container -\u003e Forklift:\u003c/b\u003e 1...1\u003cbr\u003e\u003cb\u003eCardinality Forklift -\u003e Container:\u003c/b\u003e 651...665", "to": "Forklift"}, {"arrowStrikethrough": false, "arrows": "to", "color": "#555555", "font": {"align": "top", "size": 10}, "from": "Container", "label": "Load to Vehicle\n1...1 : 651...663", "title": "\u003cb\u003eEvent:\u003c/b\u003e Load to Vehicle\u003cbr\u003e\u003cb\u003eContainer:\u003c/b\u003e N=1966\u003cbr\u003e\u003cb\u003eForklift:\u003c/b\u003e N=3\u003cbr\u003e\u003cb\u003eCardinality Container -\u003e Forklift:\u003c/b\u003e 1...1\u003cbr\u003e\u003cb\u003eCardinality Forklift -\u003e Container:\u003c/b\u003e 651...663", "to": "Forklift"}, {"arrowStrikethrough": false, "arrows": "to", "color": "#555555", "font": {"align": "top", "size": 10}, "from": "Container", "label": "Place in Stock\n1...1 : 594...626", "title": "\u003cb\u003eEvent:\u003c/b\u003e Place in Stock\u003cbr\u003e\u003cb\u003eContainer:\u003c/b\u003e N=1814\u003cbr\u003e\u003cb\u003eForklift:\u003c/b\u003e N=3\u003cbr\u003e\u003cb\u003eCardinality Container -\u003e Forklift:\u003c/b\u003e 1...1\u003cbr\u003e\u003cb\u003eCardinality Forklift -\u003e Container:\u003c/b\u003e 594...626", "to": "Forklift"}, {"arrowStrikethrough": false, "arrows": "to", "color": "#555555", "font": {"align": "top", "size": 10}, "from": "Container", "label": "Weigh\n1...1 : 650...684", "title": "\u003cb\u003eEvent:\u003c/b\u003e Weigh\u003cbr\u003e\u003cb\u003eContainer:\u003c/b\u003e N=1989\u003cbr\u003e\u003cb\u003eForklift:\u003c/b\u003e N=3\u003cbr\u003e\u003cb\u003eCardinality Container -\u003e Forklift:\u003c/b\u003e 1...1\u003cbr\u003e\u003cb\u003eCardinality Forklift -\u003e Container:\u003c/b\u003e 650...684", "to": "Forklift"}, {"arrowStrikethrough": false, "arrows": "to", "color": "#555555", "font": {"align": "top", "size": 10}, "from": "Container", "label": "Load Truck\n1...6 : 1...1", "title": "\u003cb\u003eEvent:\u003c/b\u003e Load Truck\u003cbr\u003e\u003cb\u003eContainer:\u003c/b\u003e N=1994\u003cbr\u003e\u003cb\u003eHandling_Unit:\u003c/b\u003e N=10553\u003cbr\u003e\u003cb\u003eCardinality Container -\u003e Handling_Unit:\u003c/b\u003e 1...6\u003cbr\u003e\u003cb\u003eCardinality Handling_Unit -\u003e Container:\u003c/b\u003e 1...1", "to": "Handling_Unit"}, {"arrowStrikethrough": false, "arrows": "to", "color": "#555555", "font": {"align": "top", "size": 10}, "from": "Container", "label": "Depart\n1...13 : 2...74", "title": "\u003cb\u003eEvent:\u003c/b\u003e Depart\u003cbr\u003e\u003cb\u003eContainer:\u003c/b\u003e N=1956\u003cbr\u003e\u003cb\u003eTransport_Document:\u003c/b\u003e N=573\u003cbr\u003e\u003cb\u003eCardinality Container -\u003e Transport_Document:\u003c/b\u003e 1...13\u003cbr\u003e\u003cb\u003eCardinality Transport_Document -\u003e Container:\u003c/b\u003e 2...74", "to": "Transport_Document"}, {"arrowStrikethrough": false, "arrows": "to", "color": "#555555", "font": {"align": "top", "size": 10}, "from": "Container", "label": "Order Empty Containers\n1...1 : 0...5", "title": "\u003cb\u003eEvent:\u003c/b\u003e Order Empty Containers\u003cbr\u003e\u003cb\u003eContainer:\u003c/b\u003e N=1999\u003cbr\u003e\u003cb\u003eTransport_Document:\u003c/b\u003e N=593\u003cbr\u003e\u003cb\u003eCardinality Container -\u003e Transport_Document:\u003c/b\u003e 1...1\u003cbr\u003e\u003cb\u003eCardinality Transport_Document -\u003e Container:\u003c/b\u003e 0...5", "to": "Transport_Document"}, {"arrowStrikethrough": false, "arrows": "to", "color": "#555555", "font": {"align": "top", "size": 10}, "from": "Container", "label": "Reschedule Container\n1...1 : 1...2", "title": "\u003cb\u003eEvent:\u003c/b\u003e Reschedule Container\u003cbr\u003e\u003cb\u003eContainer:\u003c/b\u003e N=36\u003cbr\u003e\u003cb\u003eTransport_Document:\u003c/b\u003e N=33\u003cbr\u003e\u003cb\u003eCardinality Container -\u003e Transport_Document:\u003c/b\u003e 1...1\u003cbr\u003e\u003cb\u003eCardinality Transport_Document -\u003e Container:\u003c/b\u003e 1...2", "to": "Transport_Document"}, {"arrowStrikethrough": false, "arrows": "to", "color": "#555555", "font": {"align": "top", "size": 10}, "from": "Container", "label": "Drive to Terminal\n1...1 : 322...335", "title": "\u003cb\u003eEvent:\u003c/b\u003e Drive to Terminal\u003cbr\u003e\u003cb\u003eContainer:\u003c/b\u003e N=1989\u003cbr\u003e\u003cb\u003eTruck:\u003c/b\u003e N=6\u003cbr\u003e\u003cb\u003eCardinality Container -\u003e Truck:\u003c/b\u003e 1...1\u003cbr\u003e\u003cb\u003eCardinality Truck -\u003e Container:\u003c/b\u003e 322...335", "to": "Truck"}, {"arrowStrikethrough": false, "arrows": "to", "color": "#555555", "font": {"align": "top", "size": 10}, "from": "Container", "label": "Load Truck\n1...1 : 322...336", "title": "\u003cb\u003eEvent:\u003c/b\u003e Load Truck\u003cbr\u003e\u003cb\u003eContainer:\u003c/b\u003e N=1994\u003cbr\u003e\u003cb\u003eTruck:\u003c/b\u003e N=6\u003cbr\u003e\u003cb\u003eCardinality Container -\u003e Truck:\u003c/b\u003e 1...1\u003cbr\u003e\u003cb\u003eCardinality Truck -\u003e Container:\u003c/b\u003e 322...336", "to": "Truck"}, {"arrowStrikethrough": false, "arrows": "to", "color": "#555555", "font": {"align": "top", "size": 10}, "from": "Container", "label": "Depart\n1...1 : 2...39", "title": "\u003cb\u003eEvent:\u003c/b\u003e Depart\u003cbr\u003e\u003cb\u003eContainer:\u003c/b\u003e N=1956\u003cbr\u003e\u003cb\u003eVehicle:\u003c/b\u003e N=127\u003cbr\u003e\u003cb\u003eCardinality Container -\u003e Vehicle:\u003c/b\u003e 1...1\u003cbr\u003e\u003cb\u003eCardinality Vehicle -\u003e Container:\u003c/b\u003e 2...39", "to": "Vehicle"}, {"arrowStrikethrough": false, "arrows": "to", "color": "#555555", "font": {"align": "top", "size": 10}, "from": "Container", "label": "Load to Vehicle\n0...1 : 2...39", "title": "\u003cb\u003eEvent:\u003c/b\u003e Load to Vehicle\u003cbr\u003e\u003cb\u003eContainer:\u003c/b\u003e N=1966\u003cbr\u003e\u003cb\u003eVehicle:\u003c/b\u003e N=127\u003cbr\u003e\u003cb\u003eCardinality Container -\u003e Vehicle:\u003c/b\u003e 0...1\u003cbr\u003e\u003cb\u003eCardinality Vehicle -\u003e Container:\u003c/b\u003e 2...39", "to": "Vehicle"}, {"arrowStrikethrough": false, "arrows": "to", "color": "#555555", "font": {"align": "top", "size": 10}, "from": "Container", "label": "Reschedule Container\n0...1 : 1...7", "title": "\u003cb\u003eEvent:\u003c/b\u003e Reschedule Container\u003cbr\u003e\u003cb\u003eContainer:\u003c/b\u003e N=36\u003cbr\u003e\u003cb\u003eVehicle:\u003c/b\u003e N=17\u003cbr\u003e\u003cb\u003eCardinality Container -\u003e Vehicle:\u003c/b\u003e 0...1\u003cbr\u003e\u003cb\u003eCardinality Vehicle -\u003e Container:\u003c/b\u003e 1...7", "to": "Vehicle"}, {"arrowStrikethrough": false, "arrows": "to", "color": "#555555", "font": {"align": "top", "size": 10}, "from": "Customer_Order", "label": "Create Transport Document\n1...1 : 1...1", "title": "\u003cb\u003eEvent:\u003c/b\u003e Create Transport Document\u003cbr\u003e\u003cb\u003eCustomer_Order:\u003c/b\u003e N=594\u003cbr\u003e\u003cb\u003eTransport_Document:\u003c/b\u003e N=594\u003cbr\u003e\u003cb\u003eCardinality Customer_Order -\u003e Transport_Document:\u003c/b\u003e 1...1\u003cbr\u003e\u003cb\u003eCardinality Transport_Document -\u003e Customer_Order:\u003c/b\u003e 1...1", "to": "Transport_Document"}, {"arrowStrikethrough": false, "arrows": "to", "color": "#555555", "font": {"align": "top", "size": 10}, "from": "Forklift", "label": "Load to Vehicle\n123...127 : 2...3", "title": "\u003cb\u003eEvent:\u003c/b\u003e Load to Vehicle\u003cbr\u003e\u003cb\u003eForklift:\u003c/b\u003e N=3\u003cbr\u003e\u003cb\u003eVehicle:\u003c/b\u003e N=127\u003cbr\u003e\u003cb\u003eCardinality Forklift -\u003e Vehicle:\u003c/b\u003e 123...127\u003cbr\u003e\u003cb\u003eCardinality Vehicle -\u003e Forklift:\u003c/b\u003e 2...3", "to": "Vehicle"}, {"arrowStrikethrough": false, "arrows": "to", "color": "#555555", "font": {"align": "top", "size": 10}, "from": "Handling_Unit", "label": "Load Truck\n1...1 : 1716...1807", "title": "\u003cb\u003eEvent:\u003c/b\u003e Load Truck\u003cbr\u003e\u003cb\u003eHandling_Unit:\u003c/b\u003e N=10553\u003cbr\u003e\u003cb\u003eTruck:\u003c/b\u003e N=6\u003cbr\u003e\u003cb\u003eCardinality Handling_Unit -\u003e Truck:\u003c/b\u003e 1...1\u003cbr\u003e\u003cb\u003eCardinality Truck -\u003e Handling_Unit:\u003c/b\u003e 1716...1807", "to": "Truck"}, {"arrowStrikethrough": false, "arrows": "to", "color": "#555555", "font": {"align": "top", "size": 10}, "from": "Transport_Document", "label": "Depart\n0...25 : 0...25", "title": "\u003cb\u003eEvent:\u003c/b\u003e Depart\u003cbr\u003e\u003cb\u003eTransport_Document:\u003c/b\u003e N=573\u003cbr\u003e\u003cb\u003eTransport_Document:\u003c/b\u003e N=573\u003cbr\u003e\u003cb\u003eCardinality Transport_Document -\u003e Transport_Document:\u003c/b\u003e 0...25\u003cbr\u003e\u003cb\u003eCardinality Transport_Document -\u003e Transport_Document:\u003c/b\u003e 0...25", "to": "Transport_Document"}, {"arrowStrikethrough": false, "arrows": "to", "color": "#555555", "font": {"align": "top", "size": 10}, "from": "Transport_Document", "label": "Book Vehicles\n0...2 : 1...13", "title": "\u003cb\u003eEvent:\u003c/b\u003e Book Vehicles\u003cbr\u003e\u003cb\u003eTransport_Document:\u003c/b\u003e N=594\u003cbr\u003e\u003cb\u003eVehicle:\u003c/b\u003e N=127\u003cbr\u003e\u003cb\u003eCardinality Transport_Document -\u003e Vehicle:\u003c/b\u003e 0...2\u003cbr\u003e\u003cb\u003eCardinality Vehicle -\u003e Transport_Document:\u003c/b\u003e 1...13", "to": "Vehicle"}, {"arrowStrikethrough": false, "arrows": "to", "color": "#555555", "font": {"align": "top", "size": 10}, "from": "Transport_Document", "label": "Depart\n1...3 : 1...13", "title": "\u003cb\u003eEvent:\u003c/b\u003e Depart\u003cbr\u003e\u003cb\u003eTransport_Document:\u003c/b\u003e N=573\u003cbr\u003e\u003cb\u003eVehicle:\u003c/b\u003e N=127\u003cbr\u003e\u003cb\u003eCardinality Transport_Document -\u003e Vehicle:\u003c/b\u003e 1...3\u003cbr\u003e\u003cb\u003eCardinality Vehicle -\u003e Transport_Document:\u003c/b\u003e 1...13", "to": "Vehicle"}, {"arrowStrikethrough": false, "arrows": "to", "color": "#555555", "font": {"align": "top", "size": 10}, "from": "Transport_Document", "label": "Reschedule Container\n0...2 : 1...6", "title": "\u003cb\u003eEvent:\u003c/b\u003e Reschedule Container\u003cbr\u003e\u003cb\u003eTransport_Document:\u003c/b\u003e N=33\u003cbr\u003e\u003cb\u003eVehicle:\u003c/b\u003e N=17\u003cbr\u003e\u003cb\u003eCardinality Transport_Document -\u003e Vehicle:\u003c/b\u003e 0...2\u003cbr\u003e\u003cb\u003eCardinality Vehicle -\u003e Transport_Document:\u003c/b\u003e 1...6", "to": "Vehicle"}, {"arrowStrikethrough": false, "arrows": "to", "color": "#555555", "font": {"align": "top", "size": 10}, "from": "Vehicle", "label": "Book Vehicles\n0...6 : 0...6", "title": "\u003cb\u003eEvent:\u003c/b\u003e Book Vehicles\u003cbr\u003e\u003cb\u003eVehicle:\u003c/b\u003e N=127\u003cbr\u003e\u003cb\u003eVehicle:\u003c/b\u003e N=127\u003cbr\u003e\u003cb\u003eCardinality Vehicle -\u003e Vehicle:\u003c/b\u003e 0...6\u003cbr\u003e\u003cb\u003eCardinality Vehicle -\u003e Vehicle:\u003c/b\u003e 0...6", "to": "Vehicle"}]);
+
+                  nodeColors = {};
+                  allNodes = nodes.get({ returnType: "Object" });
+                  for (nodeId in allNodes) {
+                    nodeColors[nodeId] = allNodes[nodeId].color;
+                  }
+                  allEdges = edges.get({ returnType: "Object" });
+                  // adding nodes and edges to the graph
+                  data = {nodes: nodes, edges: edges};
+
+                  var options = {"physics": {"barnesHut": {"gravitationalConstant": -30000, "centralGravity": 0.3, "springLength": 300, "springConstant": 0.04, "damping": 0.09, "avoidOverlap": 0.2}, "minVelocity": 0.75}, "edges": {"smooth": {"type": "dynamic", "forceDirection": "none", "roundness": 0.5}, "arrows": {"to": {"enabled": true, "scaleFactor": 0.5}}}};
+
+                  
+
+
+                  
+
+                  network = new vis.Network(container, data, options);
+
+                  
+
+                  
+
+                  
+
+
+                  
+
+                  return network;
+
+              }
+              drawGraph();
+        </script>
+    </body>
+</html>

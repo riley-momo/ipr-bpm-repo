@@ -1,0 +1,442 @@
+<html>
+    <head>
+        <meta charset="utf-8">
+        
+            <script src="lib/bindings/utils.js"></script>
+            <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.2/dist/dist/vis-network.min.css" integrity="sha512-WgxfT5LWjfszlPHXRmBWHkV2eceiWTOBvrKCNbdgDYTHrT2AeLCGbF4sZlZw3UMN3WtL0tGUoIAKsu8mllg/XA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.2/dist/vis-network.min.js" integrity="sha512-LnvoEWDFrqGHlHmDD2101OrLcbsfkrzoSpvtSQtxK3RMnRV0eOkhhBN2dXHKRrUU8p2DGRTk35n4O8nWSVe1mQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+            
+        
+<center>
+<h1></h1>
+</center>
+
+<!-- <link rel="stylesheet" href="../node_modules/vis/dist/vis.min.css" type="text/css" />
+<script type="text/javascript" src="../node_modules/vis/dist/vis.js"> </script>-->
+        <link
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/css/bootstrap.min.css"
+          rel="stylesheet"
+          integrity="sha384-eOJMYsd53ii+scO/bJGFsiCZc+5NDVN2yr8+0RDqr0Ql0h+rP48ckxlpbzKgwra6"
+          crossorigin="anonymous"
+        />
+        <script
+          src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/js/bootstrap.bundle.min.js"
+          integrity="sha384-JEW9xMcG8R+pH31jmWH6WWP0WintQrMb4s7ZOdauHnUtxwoG2vI5DkLtS3qm9Ekf"
+          crossorigin="anonymous"
+        ></script>
+
+
+        <center>
+          <h1></h1>
+        </center>
+        <style type="text/css">
+
+             #mynetwork {
+                 width: 100%;
+                 height: 100vh;
+                 background-color: #f0f2f5;
+                 border: 1px solid lightgray;
+                 position: relative;
+                 float: left;
+             }
+
+             
+
+             
+
+             
+        </style>
+    </head>
+
+
+    <body>
+        <div class="card" style="width: 100%">
+            
+            
+            <div id="mynetwork" class="card-body"></div>
+        </div>
+
+        
+        
+
+        <script type="text/javascript">
+
+              // initialize global variables.
+              var edges;
+              var nodes;
+              var allNodes;
+              var allEdges;
+              var nodeColors;
+              var originalNodes;
+              var network;
+              var container;
+              var options, data;
+              var filter = {
+                  item : '',
+                  property : '',
+                  value : []
+              };
+
+              
+
+              
+
+              // This method is responsible for drawing the graph, returns the drawn network
+              function drawGraph() {
+                  var container = document.getElementById('mynetwork');
+
+                  
+
+                  // parsing and collecting nodes and edges from the python
+                  nodes = new vis.DataSet([]);
+                  edges = new vis.DataSet([]);
+
+                  nodeColors = {};
+                  allNodes = nodes.get({ returnType: "Object" });
+                  for (nodeId in allNodes) {
+                    nodeColors[nodeId] = allNodes[nodeId].color;
+                  }
+                  allEdges = edges.get({ returnType: "Object" });
+                  // adding nodes and edges to the graph
+                  data = {nodes: nodes, edges: edges};
+
+                  var options = {"physics": {"barnesHut": {"gravitationalConstant": -20000, "centralGravity": 0.1, "springLength": 350, "springConstant": 0.03, "damping": 0.5, "avoidOverlap": 0.6}, "minVelocity": 0.75, "stabilization": {"enabled": true, "iterations": 1000, "updateInterval": 50, "onlyDynamicEdges": false, "fit": true}}, "edges": {"smooth": {"type": "dynamic", "forceDirection": "none", "roundness": 0.5}, "arrows": {"to": {"enabled": true, "scaleFactor": 0.5}}}};
+
+                  
+
+
+                  
+
+                  network = new vis.Network(container, data, options);
+
+                  
+
+                  
+
+                  
+
+
+                  
+
+                  return network;
+
+              }
+              drawGraph();
+        </script>
+    
+        <style>
+            body { margin: 0; padding: 0; overflow: hidden; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+            #mynetwork { width: 100%; height: 100vh; }
+
+            #sidebar {
+                position: fixed;
+                top: 0;
+                right: 0;
+                width: 400px;
+                height: 100vh;
+                background: white;
+                box-shadow: -2px 0 12px rgba(0,0,0,0.1);
+                border-left: 1px solid #ddd;
+                z-index: 1000;
+                display: flex;
+                flex-direction: column;
+                transition: transform 0.3s ease-in-out;
+            }
+
+            #sidebar.collapsed {
+                transform: translateX(100%);
+            }
+
+            #sidebar-header {
+                padding: 15px;
+                background: #f8f9fa;
+                border-bottom: 1px solid #e0e0e0;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                flex-shrink: 0;
+            }
+
+            #sidebar-title {
+                font-size: 16px;
+                font-weight: 600;
+                color: #202124;
+            }
+
+            /* Sidebar Toggle Button (floating outside) */
+            #toggle-sidebar {
+                position: absolute;
+                left: -40px;
+                top: 15px;
+                width: 40px;
+                height: 40px;
+                background: white;
+                border: 1px solid #ddd;
+                border-right: none;
+                border-radius: 8px 0 0 8px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                cursor: pointer;
+                box-shadow: -2px 0 8px rgba(0,0,0,0.05);
+                z-index: 1001;
+            }
+
+            #toggle-sidebar:hover {
+                background: #f1f3f4;
+            }
+
+            .sidebar-section {
+                padding: 15px;
+                border-bottom: 1px solid #f1f3f4;
+                flex-shrink: 0;
+            }
+
+            .section-title {
+                font-size: 11px;
+                text-transform: uppercase;
+                color: #5f6368;
+                font-weight: 700;
+                margin-bottom: 10px;
+                letter-spacing: 0.5px;
+            }
+
+            #event-list {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 6px;
+                max-height: 200px;
+                overflow-y: auto;
+            }
+
+            .event-chip {
+                font-size: 11px;
+                padding: 4px 10px;
+                background: #e8f0fe;
+                color: #1a73e8;
+                border-radius: 12px;
+                cursor: pointer;
+                border: 1px solid transparent;
+                transition: all 0.2s;
+            }
+
+            .event-chip:hover {
+                background: #d2e3fc;
+                border-color: #1a73e8;
+            }
+
+            #details-content {
+                flex: 1;
+                overflow-y: auto;
+                padding: 0;
+            }
+
+            /* Compact Table Styles */
+            table.data-table {
+                width: 100%;
+                border-collapse: collapse;
+                font-size: 12px; 
+            }
+
+            table.data-table th {
+                background-color: #fff;
+                color: #5f6368;
+                font-weight: 600;
+                text-align: left;
+                padding: 8px 12px;
+                border-bottom: 2px solid #f1f3f4;
+                position: sticky;
+                top: 0;
+                z-index: 10;
+            }
+
+            table.data-table td {
+                padding: 8px 12px;
+                border-bottom: 1px solid #f1f3f4;
+                color: #3c4043;
+                vertical-align: top;
+            }
+
+            table.data-table tr:hover {
+                background-color: #f8f9fa;
+            }
+
+            .pop-badge {
+                display: block;
+                margin-top: 3px;
+                color: #70757a;
+                font-size: 10px;
+            }
+
+            .event-badge {
+                font-weight: 600;
+                color: #1a73e8;
+            }
+
+            /* Scrollbar styling */
+            ::-webkit-scrollbar { width: 6px; height: 6px; }
+            ::-webkit-scrollbar-track { background: transparent; }
+            ::-webkit-scrollbar-thumb { background: #dadce0; border-radius: 3px; }
+            ::-webkit-scrollbar-thumb:hover { background: #bdc1c6; }
+        </style>
+        
+
+        <div id="sidebar">
+            <div id="toggle-sidebar" onclick="toggleSidebar()" title="Toggle Sidebar">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5f6368" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                    <line x1="15" y1="3" x2="15" y2="21"></line>
+                </svg>
+            </div>
+
+            <div id="sidebar-header">
+                <span id="sidebar-title">Schema Explorer</span>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="section-title">All Events</div>
+                <div id="event-list">
+                    <!-- Event chips injected here -->
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="section-title" id="details-title">Selected Details</div>
+            </div>
+
+            <div id="details-content">
+                <table class="data-table">
+                    <thead id="table-head"></thead>
+                    <tbody id="table-body"></tbody>
+                </table>
+                <div id="empty-state" style="padding: 20px; color: #70757a; font-size: 12px; text-align: center;">
+                    Select an object, edge, or event from the list to view details.
+                </div>
+            </div>
+        </div>
+        
+
+        <script>
+            // Embedded Schema Data from Python
+            var schemaData = [];
+            var isSidebarOpen = true;
+
+            function toggleSidebar() {
+                var sidebar = document.getElementById('sidebar');
+                sidebar.classList.toggle('collapsed');
+                isSidebarOpen = !isSidebarOpen;
+            }
+
+            // Helper: Find all unique events for the chips list
+            function initEventList() {
+                var events = new Set(schemaData.map(row => row.viatype));
+                var listContainer = document.getElementById('event-list');
+
+                Array.from(events).sort().forEach(evt => {
+                    var chip = document.createElement('div');
+                    chip.className = 'event-chip';
+                    chip.textContent = evt;
+                    chip.onclick = function() {
+                        // Filter table for this event
+                        var edges = schemaData.filter(row => row.viatype === evt);
+                        renderTable('Event: ' + evt, edges);
+                    };
+                    listContainer.appendChild(chip);
+                });
+            }
+
+            // Helper: Find all edges connected to a node
+            function getEdgesForNode(nodeId) {
+                return schemaData.filter(row => row.otype1 === nodeId || row.otype2 === nodeId);
+            }
+
+            // Helper: Find specific edge by ID
+            function getEdgeById(edgeId) {
+                return schemaData.find(row => String(row.id) === String(edgeId));
+            }
+
+            // Helper: Render the table in the sidebar
+            function renderTable(title, rows) {
+                var titleSpan = document.getElementById('details-title');
+                var thead = document.getElementById('table-head');
+                var tbody = document.getElementById('table-body');
+                var emptyState = document.getElementById('empty-state');
+
+                titleSpan.textContent = title;
+                tbody.innerHTML = '';
+                emptyState.style.display = 'none';
+
+                // Define Header
+                thead.innerHTML = `
+                    <tr>
+                        <th style="width: 30%">Event</th>
+                        <th style="width: 25%">Source</th>
+                        <th style="width: 25%">Target</th>
+                        <th style="width: 20%">Card.</th>
+                    </tr>
+                `;
+
+                // Populate Rows
+                rows.forEach(row => {
+                    var tr = document.createElement('tr');
+
+                    // Format Part/Total
+                    var srcTotal = row.otype1_total_pop || '?';
+                    var srcText = row.otype1_part_pop + '/' + srcTotal;
+
+                    var tgtTotal = row.otype2_total_pop || '?';
+                    var tgtText = row.otype2_part_pop + '/' + tgtTotal;
+
+                    tr.innerHTML = `
+                        <td class="event-badge">${row.viatype}</td>
+                        <td>
+                            ${row.otype1} 
+                            <span class="pop-badge">N=${srcText}</span>
+                        </td>
+                        <td>
+                            ${row.otype2} 
+                            <span class="pop-badge">N=${tgtText}</span>
+                        </td>
+                        <td>
+                            <div style="font-size:10px; color:#5f6368">A→B: ${row.ABCardinality}</div>
+                            <div style="font-size:10px; color:#5f6368">B←A: ${row.BACardinality}</div>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+
+                // Open sidebar if closed
+                var sidebar = document.getElementById('sidebar');
+                if (sidebar.classList.contains('collapsed')) {
+                    sidebar.classList.remove('collapsed');
+                }
+            }
+
+            // Wait for network to initialize
+            var checkNetwork = setInterval(function() {
+                if (typeof network !== 'undefined') {
+                    clearInterval(checkNetwork);
+
+                    initEventList();
+
+                    // Click Event Handler
+                    network.on("click", function (params) {
+                        if (params.nodes.length > 0) {
+                            var nodeId = params.nodes[0];
+                            var edges = getEdgesForNode(nodeId);
+                            renderTable('Object: ' + nodeId, edges);
+                        } 
+                        else if (params.edges.length > 0) {
+                            var edgeId = params.edges[0];
+                            var edgeData = getEdgeById(edgeId);
+                            if (edgeData) {
+                                renderTable('Relationship Detail', [edgeData]);
+                            }
+                        } 
+                    });
+                }
+            }, 200);
+        </script>
+        
+</body>
+</html>

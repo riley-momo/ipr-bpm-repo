@@ -1,0 +1,49 @@
+[PrefixDeclaration]
+ex:		http://www.example.com/
+on:		https://stl.mie.utoronto.ca/ontologies/spm/
+rdf:		http://www.w3.org/1999/02/22-rdf-syntax-ns#
+rdfs:		http://www.w3.org/2000/01/rdf-schema#
+xsd:		http://www.w3.org/2001/XMLSchema#
+owl:		http://www.w3.org/2002/07/owl#
+foaf:		http://xmlns.com/foaf/0.1/
+
+[MappingDeclaration] @collection [[
+
+; Mappings for classes - cases, activities
+
+mappingId	Cases_Map
+target		ex:{caseID} a on:Case ; on:hasProcess ex:{processID} .
+source		SELECT caseID, processID FROM cases
+
+mappingId	Activities_Map
+target		ex:{activityID} a on:Activity .
+source		SELECT activityID FROM activities
+
+; Mappings for specific event kinds - start and end
+
+mappingId	Events_Start_Map
+target		ex:{EventID} a on:Event ; on:hasCase ex:{caseID} ; on:hasActivity ex:{activityID} ; on:hasRecordedTime {timestamp}^^xsd:dateTimeStamp ; on:hasLifecycleTransition ex:T_start .
+source		SELECT EventID, caseID, activityID, timestamp 
+            FROM log 
+            WHERE transition = 'T_start'
+
+mappingId	Events_Complete_Map
+target		ex:{EventID} a on:Event ; on:hasCase ex:{caseID} ; on:hasActivity ex:{activityID} ; on:hasRecordedTime {timestamp}^^xsd:dateTimeStamp ; on:hasLifecycleTransition ex:T_complete .
+source		SELECT EventID, caseID, activityID, timestamp 
+            FROM log 
+            WHERE transition = 'T_complete'
+
+; Mappings for reference taxonomy definitions - directly follows,
+
+mappingId	M_DirectlyFollows
+target		ex:{e1_id} on:directlyFollows ex:{e2_id} .
+source		SELECT e1_id, e2_id
+            FROM (
+                SELECT 
+                    EventID AS e1_id, 
+                    LEAD(EventID) OVER (PARTITION BY caseID ORDER BY timestamp ASC) AS e2_id
+                FROM log
+            ) seq
+            WHERE e2_id IS NOT NULL
+
+]]

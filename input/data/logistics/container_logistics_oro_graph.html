@@ -1,0 +1,929 @@
+<html>
+    <head>
+        <meta charset="utf-8">
+        
+            <script src="lib/bindings/utils.js"></script>
+            <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.2/dist/dist/vis-network.min.css" integrity="sha512-WgxfT5LWjfszlPHXRmBWHkV2eceiWTOBvrKCNbdgDYTHrT2AeLCGbF4sZlZw3UMN3WtL0tGUoIAKsu8mllg/XA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.2/dist/vis-network.min.js" integrity="sha512-LnvoEWDFrqGHlHmDD2101OrLcbsfkrzoSpvtSQtxK3RMnRV0eOkhhBN2dXHKRrUU8p2DGRTk35n4O8nWSVe1mQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+            
+        
+<center>
+<h1></h1>
+</center>
+
+<!-- <link rel="stylesheet" href="../node_modules/vis/dist/vis.min.css" type="text/css" />
+<script type="text/javascript" src="../node_modules/vis/dist/vis.js"> </script>-->
+        <link
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/css/bootstrap.min.css"
+          rel="stylesheet"
+          integrity="sha384-eOJMYsd53ii+scO/bJGFsiCZc+5NDVN2yr8+0RDqr0Ql0h+rP48ckxlpbzKgwra6"
+          crossorigin="anonymous"
+        />
+        <script
+          src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/js/bootstrap.bundle.min.js"
+          integrity="sha384-JEW9xMcG8R+pH31jmWH6WWP0WintQrMb4s7ZOdauHnUtxwoG2vI5DkLtS3qm9Ekf"
+          crossorigin="anonymous"
+        ></script>
+
+
+        <center>
+          <h1></h1>
+        </center>
+        <style type="text/css">
+
+             #mynetwork {
+                 width: 100%;
+                 height: 100vh;
+                 background-color: #f0f2f5;
+                 border: 1px solid lightgray;
+                 position: relative;
+                 float: left;
+             }
+
+             
+
+             
+
+             
+        </style>
+    </head>
+
+
+    <body>
+        <div class="card" style="width: 100%">
+            
+            
+            <div id="mynetwork" class="card-body"></div>
+        </div>
+
+        
+        
+
+        <script type="text/javascript">
+
+              // initialize global variables.
+              var edges;
+              var nodes;
+              var allNodes;
+              var allEdges;
+              var nodeColors;
+              var originalNodes;
+              var network;
+              var container;
+              var options, data;
+              var filter = {
+                  item : '',
+                  property : '',
+                  value : []
+              };
+
+              
+
+              
+
+              // This method is responsible for drawing the graph, returns the drawn network
+              function drawGraph() {
+                  var container = document.getElementById('mynetwork');
+
+                  
+
+                  // parsing and collecting nodes and edges from the python
+                  nodes = new vis.DataSet([{"borderWidth": 2, "font": {"color": "#333"}, "group": "event", "id": "event::Book Vehicles", "label": "Activity\nBook Vehicles", "margin": 14, "physics": true, "shadow": true, "shape": "ellipse", "title": "Activity: Book Vehicles", "x": -975.0, "y": 170}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "event", "id": "event::Bring to Loading Bay", "label": "Activity\nBring to Loading Bay", "margin": 14, "physics": true, "shadow": true, "shape": "ellipse", "title": "Activity: Bring to Loading Bay", "x": -825.0, "y": 170}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "event", "id": "event::Collect Goods", "label": "Activity\nCollect Goods", "margin": 14, "physics": true, "shadow": true, "shape": "ellipse", "title": "Activity: Collect Goods", "x": -675.0, "y": 170}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "event", "id": "event::Create Transport Document", "label": "Activity\nCreate Transport Document", "margin": 14, "physics": true, "shadow": true, "shape": "ellipse", "title": "Activity: Create Transport Document", "x": -525.0, "y": 170}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "event", "id": "event::Depart", "label": "Activity\nDepart", "margin": 14, "physics": true, "shadow": true, "shape": "ellipse", "title": "Activity: Depart", "x": -375.0, "y": 170}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "event", "id": "event::Drive to Terminal", "label": "Activity\nDrive to Terminal", "margin": 14, "physics": true, "shadow": true, "shape": "ellipse", "title": "Activity: Drive to Terminal", "x": -225.0, "y": 170}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "event", "id": "event::Load Truck", "label": "Activity\nLoad Truck", "margin": 14, "physics": true, "shadow": true, "shape": "ellipse", "title": "Activity: Load Truck", "x": -75.0, "y": 170}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "event", "id": "event::Load to Vehicle", "label": "Activity\nLoad to Vehicle", "margin": 14, "physics": true, "shadow": true, "shape": "ellipse", "title": "Activity: Load to Vehicle", "x": 75.0, "y": 170}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "event", "id": "event::Order Empty Containers", "label": "Activity\nOrder Empty Containers", "margin": 14, "physics": true, "shadow": true, "shape": "ellipse", "title": "Activity: Order Empty Containers", "x": 225.0, "y": 170}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "event", "id": "event::Pick Up Empty Container", "label": "Activity\nPick Up Empty Container", "margin": 14, "physics": true, "shadow": true, "shape": "ellipse", "title": "Activity: Pick Up Empty Container", "x": 375.0, "y": 170}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "event", "id": "event::Place in Stock", "label": "Activity\nPlace in Stock", "margin": 14, "physics": true, "shadow": true, "shape": "ellipse", "title": "Activity: Place in Stock", "x": 525.0, "y": 170}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "event", "id": "event::Register Customer Order", "label": "Activity\nRegister Customer Order", "margin": 14, "physics": true, "shadow": true, "shape": "ellipse", "title": "Activity: Register Customer Order", "x": 675.0, "y": 170}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "event", "id": "event::Reschedule Container", "label": "Activity\nReschedule Container", "margin": 14, "physics": true, "shadow": true, "shape": "ellipse", "title": "Activity: Reschedule Container", "x": 825.0, "y": 170}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "event", "id": "event::Weigh", "label": "Activity\nWeigh", "margin": 14, "physics": true, "shadow": true, "shape": "ellipse", "title": "Activity: Weigh", "x": 975.0, "y": 170}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::Book Vehicles::transport_document", "label": "Role_BV_T", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_BV_T\u003cbr\u003eActivity: Book Vehicles\u003cbr\u003eObject Type: transport_document\u003cbr\u003eParticipation: 594/594\u003cbr\u003eEarliest: 0/594\u003cbr\u003eLatest: 1/594\u003cbr\u003eEvents per Object: 1..1\u003cbr\u003eObjects per Event: 1..1", "x": -2100.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::Book Vehicles::transport_document", "label": "Earliest\n0/594", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_BV_T\u003cbr\u003eEarliest Participants: 0/594", "x": -2146.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::Book Vehicles::transport_document", "label": "Latest\n1/594", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_BV_T\u003cbr\u003eLatest Participants: 1/594", "x": -2054.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::Book Vehicles::vehicle", "label": "Role_BV_V", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_BV_V\u003cbr\u003eActivity: Book Vehicles\u003cbr\u003eObject Type: vehicle\u003cbr\u003eParticipation: 127/127\u003cbr\u003eEarliest: 127/127\u003cbr\u003eLatest: 0/127\u003cbr\u003eEvents per Object: 1..13\u003cbr\u003eObjects per Event: 0..2", "x": -1950.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::Book Vehicles::vehicle", "label": "Earliest\n127/127", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_BV_V\u003cbr\u003eEarliest Participants: 127/127", "x": -1996.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::Book Vehicles::vehicle", "label": "Latest\n0/127", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_BV_V\u003cbr\u003eLatest Participants: 0/127", "x": -1904.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::Bring to Loading Bay::container", "label": "Role_BT_C", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_BT_C\u003cbr\u003eActivity: Bring to Loading Bay\u003cbr\u003eObject Type: container\u003cbr\u003eParticipation: 1969/1999\u003cbr\u003eEarliest: 0/1969\u003cbr\u003eLatest: 2/1969\u003cbr\u003eEvents per Object: 0..1\u003cbr\u003eObjects per Event: 1..1", "x": -1800.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::Bring to Loading Bay::container", "label": "Earliest\n0/1969", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_BT_C\u003cbr\u003eEarliest Participants: 0/1969", "x": -1846.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::Bring to Loading Bay::container", "label": "Latest\n2/1969", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_BT_C\u003cbr\u003eLatest Participants: 2/1969", "x": -1754.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::Bring to Loading Bay::forklift", "label": "Role_BT_F", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_BT_F\u003cbr\u003eActivity: Bring to Loading Bay\u003cbr\u003eObject Type: forklift\u003cbr\u003eParticipation: 3/3\u003cbr\u003eEarliest: 0/3\u003cbr\u003eLatest: 2/3\u003cbr\u003eEvents per Object: 651..665\u003cbr\u003eObjects per Event: 1..1", "x": -1650.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::Bring to Loading Bay::forklift", "label": "Earliest\n0/3", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_BT_F\u003cbr\u003eEarliest Participants: 0/3", "x": -1696.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::Bring to Loading Bay::forklift", "label": "Latest\n2/3", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_BT_F\u003cbr\u003eLatest Participants: 2/3", "x": -1604.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::Collect Goods::handling_unit", "label": "Role_CG_H", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_CG_H\u003cbr\u003eActivity: Collect Goods\u003cbr\u003eObject Type: handling_unit\u003cbr\u003eParticipation: 10553/10553\u003cbr\u003eEarliest: 10553/10553\u003cbr\u003eLatest: 0/10553\u003cbr\u003eEvents per Object: 1..1\u003cbr\u003eObjects per Event: 1..1", "x": -1500.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::Collect Goods::handling_unit", "label": "Earliest\n10553/10553", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_CG_H\u003cbr\u003eEarliest Participants: 10553/10553", "x": -1546.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::Collect Goods::handling_unit", "label": "Latest\n0/10553", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_CG_H\u003cbr\u003eLatest Participants: 0/10553", "x": -1454.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::Create Transport Document::customer_order", "label": "Role_CT_C", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_CT_C\u003cbr\u003eActivity: Create Transport Document\u003cbr\u003eObject Type: customer_order\u003cbr\u003eParticipation: 594/600\u003cbr\u003eEarliest: 0/594\u003cbr\u003eLatest: 594/594\u003cbr\u003eEvents per Object: 0..1\u003cbr\u003eObjects per Event: 1..1", "x": -1350.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::Create Transport Document::customer_order", "label": "Earliest\n0/594", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_CT_C\u003cbr\u003eEarliest Participants: 0/594", "x": -1396.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::Create Transport Document::customer_order", "label": "Latest\n594/594", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_CT_C\u003cbr\u003eLatest Participants: 594/594", "x": -1304.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::Create Transport Document::transport_document", "label": "Role_CT_T", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_CT_T\u003cbr\u003eActivity: Create Transport Document\u003cbr\u003eObject Type: transport_document\u003cbr\u003eParticipation: 594/594\u003cbr\u003eEarliest: 594/594\u003cbr\u003eLatest: 0/594\u003cbr\u003eEvents per Object: 1..1\u003cbr\u003eObjects per Event: 1..1", "x": -1200.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::Create Transport Document::transport_document", "label": "Earliest\n594/594", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_CT_T\u003cbr\u003eEarliest Participants: 594/594", "x": -1246.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::Create Transport Document::transport_document", "label": "Latest\n0/594", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_CT_T\u003cbr\u003eLatest Participants: 0/594", "x": -1154.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::Depart::container", "label": "Role_DE_C", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_DE_C\u003cbr\u003eActivity: Depart\u003cbr\u003eObject Type: container\u003cbr\u003eParticipation: 1956/1999\u003cbr\u003eEarliest: 0/1956\u003cbr\u003eLatest: 1956/1956\u003cbr\u003eEvents per Object: 0..1\u003cbr\u003eObjects per Event: 2..39", "x": -1050.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::Depart::container", "label": "Earliest\n0/1956", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_DE_C\u003cbr\u003eEarliest Participants: 0/1956", "x": -1096.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::Depart::container", "label": "Latest\n1956/1956", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_DE_C\u003cbr\u003eLatest Participants: 1956/1956", "x": -1004.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::Depart::transport_document", "label": "Role_DE_T", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_DE_T\u003cbr\u003eActivity: Depart\u003cbr\u003eObject Type: transport_document\u003cbr\u003eParticipation: 573/594\u003cbr\u003eEarliest: 0/573\u003cbr\u003eLatest: 573/573\u003cbr\u003eEvents per Object: 0..3\u003cbr\u003eObjects per Event: 1..13", "x": -900.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::Depart::transport_document", "label": "Earliest\n0/573", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_DE_T\u003cbr\u003eEarliest Participants: 0/573", "x": -946.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::Depart::transport_document", "label": "Latest\n573/573", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_DE_T\u003cbr\u003eLatest Participants: 573/573", "x": -854.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::Depart::vehicle", "label": "Role_DE_V", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_DE_V\u003cbr\u003eActivity: Depart\u003cbr\u003eObject Type: vehicle\u003cbr\u003eParticipation: 127/127\u003cbr\u003eEarliest: 0/127\u003cbr\u003eLatest: 127/127\u003cbr\u003eEvents per Object: 1..1\u003cbr\u003eObjects per Event: 1..1", "x": -750.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::Depart::vehicle", "label": "Earliest\n0/127", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_DE_V\u003cbr\u003eEarliest Participants: 0/127", "x": -796.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::Depart::vehicle", "label": "Latest\n127/127", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_DE_V\u003cbr\u003eLatest Participants: 127/127", "x": -704.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::Drive to Terminal::container", "label": "Role_DT_C", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_DT_C\u003cbr\u003eActivity: Drive to Terminal\u003cbr\u003eObject Type: container\u003cbr\u003eParticipation: 1989/1999\u003cbr\u003eEarliest: 0/1989\u003cbr\u003eLatest: 0/1989\u003cbr\u003eEvents per Object: 0..1\u003cbr\u003eObjects per Event: 1..1", "x": -600.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::Drive to Terminal::container", "label": "Earliest\n0/1989", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_DT_C\u003cbr\u003eEarliest Participants: 0/1989", "x": -646.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::Drive to Terminal::container", "label": "Latest\n0/1989", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_DT_C\u003cbr\u003eLatest Participants: 0/1989", "x": -554.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::Drive to Terminal::truck", "label": "Role_DT_T", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_DT_T\u003cbr\u003eActivity: Drive to Terminal\u003cbr\u003eObject Type: truck\u003cbr\u003eParticipation: 6/6\u003cbr\u003eEarliest: 0/6\u003cbr\u003eLatest: 1/6\u003cbr\u003eEvents per Object: 322..335\u003cbr\u003eObjects per Event: 1..1", "x": -450.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::Drive to Terminal::truck", "label": "Earliest\n0/6", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_DT_T\u003cbr\u003eEarliest Participants: 0/6", "x": -496.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::Drive to Terminal::truck", "label": "Latest\n1/6", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_DT_T\u003cbr\u003eLatest Participants: 1/6", "x": -404.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::Load Truck::container", "label": "Role_LT_C", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_LT_C\u003cbr\u003eActivity: Load Truck\u003cbr\u003eObject Type: container\u003cbr\u003eParticipation: 1994/1999\u003cbr\u003eEarliest: 0/1994\u003cbr\u003eLatest: 5/1994\u003cbr\u003eEvents per Object: 0..6\u003cbr\u003eObjects per Event: 1..1", "x": -300.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::Load Truck::container", "label": "Earliest\n0/1994", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_LT_C\u003cbr\u003eEarliest Participants: 0/1994", "x": -346.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::Load Truck::container", "label": "Latest\n5/1994", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_LT_C\u003cbr\u003eLatest Participants: 5/1994", "x": -254.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::Load Truck::handling_unit", "label": "Role_LT_H", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_LT_H\u003cbr\u003eActivity: Load Truck\u003cbr\u003eObject Type: handling_unit\u003cbr\u003eParticipation: 10553/10553\u003cbr\u003eEarliest: 0/10553\u003cbr\u003eLatest: 10553/10553\u003cbr\u003eEvents per Object: 1..1\u003cbr\u003eObjects per Event: 1..1", "x": -150.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::Load Truck::handling_unit", "label": "Earliest\n0/10553", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_LT_H\u003cbr\u003eEarliest Participants: 0/10553", "x": -196.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::Load Truck::handling_unit", "label": "Latest\n10553/10553", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_LT_H\u003cbr\u003eLatest Participants: 10553/10553", "x": -104.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::Load Truck::truck", "label": "Role_LT_T", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_LT_T\u003cbr\u003eActivity: Load Truck\u003cbr\u003eObject Type: truck\u003cbr\u003eParticipation: 6/6\u003cbr\u003eEarliest: 6/6\u003cbr\u003eLatest: 5/6\u003cbr\u003eEvents per Object: 1716..1807\u003cbr\u003eObjects per Event: 1..1", "x": 0.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::Load Truck::truck", "label": "Earliest\n6/6", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_LT_T\u003cbr\u003eEarliest Participants: 6/6", "x": -46.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::Load Truck::truck", "label": "Latest\n5/6", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_LT_T\u003cbr\u003eLatest Participants: 5/6", "x": 46.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::Load to Vehicle::container", "label": "Role_LT_C", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_LT_C\u003cbr\u003eActivity: Load to Vehicle\u003cbr\u003eObject Type: container\u003cbr\u003eParticipation: 1966/1999\u003cbr\u003eEarliest: 0/1966\u003cbr\u003eLatest: 10/1966\u003cbr\u003eEvents per Object: 0..1\u003cbr\u003eObjects per Event: 1..1", "x": 150.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::Load to Vehicle::container", "label": "Earliest\n0/1966", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_LT_C\u003cbr\u003eEarliest Participants: 0/1966", "x": 104.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::Load to Vehicle::container", "label": "Latest\n10/1966", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_LT_C\u003cbr\u003eLatest Participants: 10/1966", "x": 196.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::Load to Vehicle::forklift", "label": "Role_LT_F", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_LT_F\u003cbr\u003eActivity: Load to Vehicle\u003cbr\u003eObject Type: forklift\u003cbr\u003eParticipation: 3/3\u003cbr\u003eEarliest: 0/3\u003cbr\u003eLatest: 1/3\u003cbr\u003eEvents per Object: 651..663\u003cbr\u003eObjects per Event: 1..1", "x": 300.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::Load to Vehicle::forklift", "label": "Earliest\n0/3", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_LT_F\u003cbr\u003eEarliest Participants: 0/3", "x": 254.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::Load to Vehicle::forklift", "label": "Latest\n1/3", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_LT_F\u003cbr\u003eLatest Participants: 1/3", "x": 346.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::Load to Vehicle::vehicle", "label": "Role_LT_V", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_LT_V\u003cbr\u003eActivity: Load to Vehicle\u003cbr\u003eObject Type: vehicle\u003cbr\u003eParticipation: 127/127\u003cbr\u003eEarliest: 0/127\u003cbr\u003eLatest: 0/127\u003cbr\u003eEvents per Object: 2..39\u003cbr\u003eObjects per Event: 0..1", "x": 450.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::Load to Vehicle::vehicle", "label": "Earliest\n0/127", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_LT_V\u003cbr\u003eEarliest Participants: 0/127", "x": 404.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::Load to Vehicle::vehicle", "label": "Latest\n0/127", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_LT_V\u003cbr\u003eLatest Participants: 0/127", "x": 496.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::Order Empty Containers::container", "label": "Role_OE_C", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_OE_C\u003cbr\u003eActivity: Order Empty Containers\u003cbr\u003eObject Type: container\u003cbr\u003eParticipation: 1999/1999\u003cbr\u003eEarliest: 1999/1999\u003cbr\u003eLatest: 4/1999\u003cbr\u003eEvents per Object: 1..1\u003cbr\u003eObjects per Event: 0..5", "x": 600.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::Order Empty Containers::container", "label": "Earliest\n1999/1999", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_OE_C\u003cbr\u003eEarliest Participants: 1999/1999", "x": 554.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::Order Empty Containers::container", "label": "Latest\n4/1999", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_OE_C\u003cbr\u003eLatest Participants: 4/1999", "x": 646.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::Order Empty Containers::transport_document", "label": "Role_OE_T", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_OE_T\u003cbr\u003eActivity: Order Empty Containers\u003cbr\u003eObject Type: transport_document\u003cbr\u003eParticipation: 593/594\u003cbr\u003eEarliest: 0/593\u003cbr\u003eLatest: 19/593\u003cbr\u003eEvents per Object: 0..1\u003cbr\u003eObjects per Event: 1..1", "x": 750.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::Order Empty Containers::transport_document", "label": "Earliest\n0/593", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_OE_T\u003cbr\u003eEarliest Participants: 0/593", "x": 704.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::Order Empty Containers::transport_document", "label": "Latest\n19/593", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_OE_T\u003cbr\u003eLatest Participants: 19/593", "x": 796.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::Pick Up Empty Container::container", "label": "Role_PU_C", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_PU_C\u003cbr\u003eActivity: Pick Up Empty Container\u003cbr\u003eObject Type: container\u003cbr\u003eParticipation: 1995/1999\u003cbr\u003eEarliest: 0/1995\u003cbr\u003eLatest: 1/1995\u003cbr\u003eEvents per Object: 0..1\u003cbr\u003eObjects per Event: 1..1", "x": 900.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::Pick Up Empty Container::container", "label": "Earliest\n0/1995", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_PU_C\u003cbr\u003eEarliest Participants: 0/1995", "x": 854.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::Pick Up Empty Container::container", "label": "Latest\n1/1995", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_PU_C\u003cbr\u003eLatest Participants: 1/1995", "x": 946.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::Place in Stock::container", "label": "Role_PI_C", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_PI_C\u003cbr\u003eActivity: Place in Stock\u003cbr\u003eObject Type: container\u003cbr\u003eParticipation: 1814/1999\u003cbr\u003eEarliest: 0/1814\u003cbr\u003eLatest: 20/1814\u003cbr\u003eEvents per Object: 0..1\u003cbr\u003eObjects per Event: 1..1", "x": 1050.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::Place in Stock::container", "label": "Earliest\n0/1814", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_PI_C\u003cbr\u003eEarliest Participants: 0/1814", "x": 1004.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::Place in Stock::container", "label": "Latest\n20/1814", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_PI_C\u003cbr\u003eLatest Participants: 20/1814", "x": 1096.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::Place in Stock::forklift", "label": "Role_PI_F", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_PI_F\u003cbr\u003eActivity: Place in Stock\u003cbr\u003eObject Type: forklift\u003cbr\u003eParticipation: 3/3\u003cbr\u003eEarliest: 0/3\u003cbr\u003eLatest: 0/3\u003cbr\u003eEvents per Object: 594..626\u003cbr\u003eObjects per Event: 1..1", "x": 1200.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::Place in Stock::forklift", "label": "Earliest\n0/3", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_PI_F\u003cbr\u003eEarliest Participants: 0/3", "x": 1154.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::Place in Stock::forklift", "label": "Latest\n0/3", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_PI_F\u003cbr\u003eLatest Participants: 0/3", "x": 1246.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::Register Customer Order::customer_order", "label": "Role_RC_C", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_RC_C\u003cbr\u003eActivity: Register Customer Order\u003cbr\u003eObject Type: customer_order\u003cbr\u003eParticipation: 600/600\u003cbr\u003eEarliest: 600/600\u003cbr\u003eLatest: 6/600\u003cbr\u003eEvents per Object: 1..1\u003cbr\u003eObjects per Event: 1..1", "x": 1350.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::Register Customer Order::customer_order", "label": "Earliest\n600/600", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_RC_C\u003cbr\u003eEarliest Participants: 600/600", "x": 1304.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::Register Customer Order::customer_order", "label": "Latest\n6/600", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_RC_C\u003cbr\u003eLatest Participants: 6/600", "x": 1396.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::Reschedule Container::container", "label": "Role_RC_C", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_RC_C\u003cbr\u003eActivity: Reschedule Container\u003cbr\u003eObject Type: container\u003cbr\u003eParticipation: 36/1999\u003cbr\u003eEarliest: 0/36\u003cbr\u003eLatest: 1/36\u003cbr\u003eEvents per Object: 0..1\u003cbr\u003eObjects per Event: 1..1", "x": 1500.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::Reschedule Container::container", "label": "Earliest\n0/36", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_RC_C\u003cbr\u003eEarliest Participants: 0/36", "x": 1454.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::Reschedule Container::container", "label": "Latest\n1/36", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_RC_C\u003cbr\u003eLatest Participants: 1/36", "x": 1546.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::Reschedule Container::transport_document", "label": "Role_RC_T", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_RC_T\u003cbr\u003eActivity: Reschedule Container\u003cbr\u003eObject Type: transport_document\u003cbr\u003eParticipation: 33/594\u003cbr\u003eEarliest: 0/33\u003cbr\u003eLatest: 1/33\u003cbr\u003eEvents per Object: 0..2\u003cbr\u003eObjects per Event: 1..1", "x": 1650.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::Reschedule Container::transport_document", "label": "Earliest\n0/33", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_RC_T\u003cbr\u003eEarliest Participants: 0/33", "x": 1604.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::Reschedule Container::transport_document", "label": "Latest\n1/33", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_RC_T\u003cbr\u003eLatest Participants: 1/33", "x": 1696.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::Reschedule Container::vehicle", "label": "Role_RC_V", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_RC_V\u003cbr\u003eActivity: Reschedule Container\u003cbr\u003eObject Type: vehicle\u003cbr\u003eParticipation: 17/127\u003cbr\u003eEarliest: 0/17\u003cbr\u003eLatest: 0/17\u003cbr\u003eEvents per Object: 0..7\u003cbr\u003eObjects per Event: 0..1", "x": 1800.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::Reschedule Container::vehicle", "label": "Earliest\n0/17", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_RC_V\u003cbr\u003eEarliest Participants: 0/17", "x": 1754.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::Reschedule Container::vehicle", "label": "Latest\n0/17", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_RC_V\u003cbr\u003eLatest Participants: 0/17", "x": 1846.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::Weigh::container", "label": "Role_WE_C", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_WE_C\u003cbr\u003eActivity: Weigh\u003cbr\u003eObject Type: container\u003cbr\u003eParticipation: 1989/1999\u003cbr\u003eEarliest: 0/1989\u003cbr\u003eLatest: 0/1989\u003cbr\u003eEvents per Object: 0..1\u003cbr\u003eObjects per Event: 1..1", "x": 1950.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::Weigh::container", "label": "Earliest\n0/1989", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_WE_C\u003cbr\u003eEarliest Participants: 0/1989", "x": 1904.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::Weigh::container", "label": "Latest\n0/1989", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_WE_C\u003cbr\u003eLatest Participants: 0/1989", "x": 1996.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::Weigh::forklift", "label": "Role_WE_F", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_WE_F\u003cbr\u003eActivity: Weigh\u003cbr\u003eObject Type: forklift\u003cbr\u003eParticipation: 3/3\u003cbr\u003eEarliest: 3/3\u003cbr\u003eLatest: 0/3\u003cbr\u003eEvents per Object: 650..684\u003cbr\u003eObjects per Event: 1..1", "x": 2100.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::Weigh::forklift", "label": "Earliest\n3/3", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_WE_F\u003cbr\u003eEarliest Participants: 3/3", "x": 2054.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::Weigh::forklift", "label": "Latest\n0/3", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_WE_F\u003cbr\u003eLatest Participants: 0/3", "x": 2146.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "object", "id": "object::container", "label": "Object\ncontainer\n(Total=1999)", "margin": 14, "physics": true, "shadow": true, "shape": "box", "title": "Object Type: container (Total Pop: 1999)", "x": -450.0, "y": -170}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "object", "id": "object::customer_order", "label": "Object\ncustomer_order\n(Total=600)", "margin": 14, "physics": true, "shadow": true, "shape": "box", "title": "Object Type: customer_order (Total Pop: 600)", "x": -300.0, "y": -170}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "object", "id": "object::forklift", "label": "Object\nforklift\n(Total=3)", "margin": 14, "physics": true, "shadow": true, "shape": "box", "title": "Object Type: forklift (Total Pop: 3)", "x": -150.0, "y": -170}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "object", "id": "object::handling_unit", "label": "Object\nhandling_unit\n(Total=10553)", "margin": 14, "physics": true, "shadow": true, "shape": "box", "title": "Object Type: handling_unit (Total Pop: 10553)", "x": 0.0, "y": -170}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "object", "id": "object::transport_document", "label": "Object\ntransport_document\n(Total=594)", "margin": 14, "physics": true, "shadow": true, "shape": "box", "title": "Object Type: transport_document (Total Pop: 594)", "x": 150.0, "y": -170}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "object", "id": "object::truck", "label": "Object\ntruck\n(Total=6)", "margin": 14, "physics": true, "shadow": true, "shape": "box", "title": "Object Type: truck (Total Pop: 6)", "x": 300.0, "y": -170}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "object", "id": "object::vehicle", "label": "Object\nvehicle\n(Total=127)", "margin": 14, "physics": true, "shadow": true, "shape": "box", "title": "Object Type: vehicle (Total Pop: 127)", "x": 450.0, "y": -170}]);
+                  edges = new vis.DataSet([{"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::Book Vehicles", "hidden": true, "id": "edge::event_role::Book Vehicles::transport_document", "label": "1..1", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: Book Vehicles\u003cbr\u003eRole: Book Vehicles/transport_document\u003cbr\u003eObjects per Event: 1..1", "to": "role::Book Vehicles::transport_document", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::Book Vehicles::transport_document", "hidden": true, "id": "edge::role_object::Book Vehicles::transport_document", "label": "1..1", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: transport_document\u003cbr\u003eParticipation: 594/594\u003cbr\u003eEarliest: 0/594\u003cbr\u003eLatest: 1/594\u003cbr\u003eEvents per Object: 1..1", "to": "object::transport_document", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Book Vehicles::transport_document", "hidden": true, "id": "edge::role_subrole::earliest::Book Vehicles::transport_document", "label": "0/594", "length": 28, "title": "Earliest participants for role Book Vehicles/transport_document: 0/594", "to": "subrole::earliest::Book Vehicles::transport_document", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Book Vehicles::transport_document", "hidden": true, "id": "edge::role_subrole::latest::Book Vehicles::transport_document", "label": "1/594", "length": 28, "title": "Latest participants for role Book Vehicles/transport_document: 1/594", "to": "subrole::latest::Book Vehicles::transport_document", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::Book Vehicles", "hidden": true, "id": "edge::event_role::Book Vehicles::vehicle", "label": "0..2", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: Book Vehicles\u003cbr\u003eRole: Book Vehicles/vehicle\u003cbr\u003eObjects per Event: 0..2", "to": "role::Book Vehicles::vehicle", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::Book Vehicles::vehicle", "hidden": true, "id": "edge::role_object::Book Vehicles::vehicle", "label": "1..13", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: vehicle\u003cbr\u003eParticipation: 127/127\u003cbr\u003eEarliest: 127/127\u003cbr\u003eLatest: 0/127\u003cbr\u003eEvents per Object: 1..13", "to": "object::vehicle", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Book Vehicles::vehicle", "hidden": true, "id": "edge::role_subrole::earliest::Book Vehicles::vehicle", "label": "127/127", "length": 28, "title": "Earliest participants for role Book Vehicles/vehicle: 127/127", "to": "subrole::earliest::Book Vehicles::vehicle", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Book Vehicles::vehicle", "hidden": true, "id": "edge::role_subrole::latest::Book Vehicles::vehicle", "label": "0/127", "length": 28, "title": "Latest participants for role Book Vehicles/vehicle: 0/127", "to": "subrole::latest::Book Vehicles::vehicle", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::Bring to Loading Bay", "hidden": true, "id": "edge::event_role::Bring to Loading Bay::container", "label": "1..1", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: Bring to Loading Bay\u003cbr\u003eRole: Bring to Loading Bay/container\u003cbr\u003eObjects per Event: 1..1", "to": "role::Bring to Loading Bay::container", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::Bring to Loading Bay::container", "hidden": true, "id": "edge::role_object::Bring to Loading Bay::container", "label": "0..1", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: container\u003cbr\u003eParticipation: 1969/1999\u003cbr\u003eEarliest: 0/1969\u003cbr\u003eLatest: 2/1969\u003cbr\u003eEvents per Object: 0..1", "to": "object::container", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Bring to Loading Bay::container", "hidden": true, "id": "edge::role_subrole::earliest::Bring to Loading Bay::container", "label": "0/1969", "length": 28, "title": "Earliest participants for role Bring to Loading Bay/container: 0/1969", "to": "subrole::earliest::Bring to Loading Bay::container", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Bring to Loading Bay::container", "hidden": true, "id": "edge::role_subrole::latest::Bring to Loading Bay::container", "label": "2/1969", "length": 28, "title": "Latest participants for role Bring to Loading Bay/container: 2/1969", "to": "subrole::latest::Bring to Loading Bay::container", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::Bring to Loading Bay", "hidden": true, "id": "edge::event_role::Bring to Loading Bay::forklift", "label": "1..1", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: Bring to Loading Bay\u003cbr\u003eRole: Bring to Loading Bay/forklift\u003cbr\u003eObjects per Event: 1..1", "to": "role::Bring to Loading Bay::forklift", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::Bring to Loading Bay::forklift", "hidden": true, "id": "edge::role_object::Bring to Loading Bay::forklift", "label": "651..665", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: forklift\u003cbr\u003eParticipation: 3/3\u003cbr\u003eEarliest: 0/3\u003cbr\u003eLatest: 2/3\u003cbr\u003eEvents per Object: 651..665", "to": "object::forklift", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Bring to Loading Bay::forklift", "hidden": true, "id": "edge::role_subrole::earliest::Bring to Loading Bay::forklift", "label": "0/3", "length": 28, "title": "Earliest participants for role Bring to Loading Bay/forklift: 0/3", "to": "subrole::earliest::Bring to Loading Bay::forklift", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Bring to Loading Bay::forklift", "hidden": true, "id": "edge::role_subrole::latest::Bring to Loading Bay::forklift", "label": "2/3", "length": 28, "title": "Latest participants for role Bring to Loading Bay/forklift: 2/3", "to": "subrole::latest::Bring to Loading Bay::forklift", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::Collect Goods", "hidden": true, "id": "edge::event_role::Collect Goods::handling_unit", "label": "1..1", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: Collect Goods\u003cbr\u003eRole: Collect Goods/handling_unit\u003cbr\u003eObjects per Event: 1..1", "to": "role::Collect Goods::handling_unit", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::Collect Goods::handling_unit", "hidden": true, "id": "edge::role_object::Collect Goods::handling_unit", "label": "1..1", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: handling_unit\u003cbr\u003eParticipation: 10553/10553\u003cbr\u003eEarliest: 10553/10553\u003cbr\u003eLatest: 0/10553\u003cbr\u003eEvents per Object: 1..1", "to": "object::handling_unit", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Collect Goods::handling_unit", "hidden": true, "id": "edge::role_subrole::earliest::Collect Goods::handling_unit", "label": "10553/10553", "length": 28, "title": "Earliest participants for role Collect Goods/handling_unit: 10553/10553", "to": "subrole::earliest::Collect Goods::handling_unit", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Collect Goods::handling_unit", "hidden": true, "id": "edge::role_subrole::latest::Collect Goods::handling_unit", "label": "0/10553", "length": 28, "title": "Latest participants for role Collect Goods/handling_unit: 0/10553", "to": "subrole::latest::Collect Goods::handling_unit", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::Create Transport Document", "hidden": true, "id": "edge::event_role::Create Transport Document::customer_order", "label": "1..1", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: Create Transport Document\u003cbr\u003eRole: Create Transport Document/customer_order\u003cbr\u003eObjects per Event: 1..1", "to": "role::Create Transport Document::customer_order", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::Create Transport Document::customer_order", "hidden": true, "id": "edge::role_object::Create Transport Document::customer_order", "label": "0..1", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: customer_order\u003cbr\u003eParticipation: 594/600\u003cbr\u003eEarliest: 0/594\u003cbr\u003eLatest: 594/594\u003cbr\u003eEvents per Object: 0..1", "to": "object::customer_order", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Create Transport Document::customer_order", "hidden": true, "id": "edge::role_subrole::earliest::Create Transport Document::customer_order", "label": "0/594", "length": 28, "title": "Earliest participants for role Create Transport Document/customer_order: 0/594", "to": "subrole::earliest::Create Transport Document::customer_order", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Create Transport Document::customer_order", "hidden": true, "id": "edge::role_subrole::latest::Create Transport Document::customer_order", "label": "594/594", "length": 28, "title": "Latest participants for role Create Transport Document/customer_order: 594/594", "to": "subrole::latest::Create Transport Document::customer_order", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::Create Transport Document", "hidden": true, "id": "edge::event_role::Create Transport Document::transport_document", "label": "1..1", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: Create Transport Document\u003cbr\u003eRole: Create Transport Document/transport_document\u003cbr\u003eObjects per Event: 1..1", "to": "role::Create Transport Document::transport_document", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::Create Transport Document::transport_document", "hidden": true, "id": "edge::role_object::Create Transport Document::transport_document", "label": "1..1", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: transport_document\u003cbr\u003eParticipation: 594/594\u003cbr\u003eEarliest: 594/594\u003cbr\u003eLatest: 0/594\u003cbr\u003eEvents per Object: 1..1", "to": "object::transport_document", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Create Transport Document::transport_document", "hidden": true, "id": "edge::role_subrole::earliest::Create Transport Document::transport_document", "label": "594/594", "length": 28, "title": "Earliest participants for role Create Transport Document/transport_document: 594/594", "to": "subrole::earliest::Create Transport Document::transport_document", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Create Transport Document::transport_document", "hidden": true, "id": "edge::role_subrole::latest::Create Transport Document::transport_document", "label": "0/594", "length": 28, "title": "Latest participants for role Create Transport Document/transport_document: 0/594", "to": "subrole::latest::Create Transport Document::transport_document", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::Depart", "hidden": true, "id": "edge::event_role::Depart::container", "label": "2..39", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: Depart\u003cbr\u003eRole: Depart/container\u003cbr\u003eObjects per Event: 2..39", "to": "role::Depart::container", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::Depart::container", "hidden": true, "id": "edge::role_object::Depart::container", "label": "0..1", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: container\u003cbr\u003eParticipation: 1956/1999\u003cbr\u003eEarliest: 0/1956\u003cbr\u003eLatest: 1956/1956\u003cbr\u003eEvents per Object: 0..1", "to": "object::container", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Depart::container", "hidden": true, "id": "edge::role_subrole::earliest::Depart::container", "label": "0/1956", "length": 28, "title": "Earliest participants for role Depart/container: 0/1956", "to": "subrole::earliest::Depart::container", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Depart::container", "hidden": true, "id": "edge::role_subrole::latest::Depart::container", "label": "1956/1956", "length": 28, "title": "Latest participants for role Depart/container: 1956/1956", "to": "subrole::latest::Depart::container", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::Depart", "hidden": true, "id": "edge::event_role::Depart::transport_document", "label": "1..13", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: Depart\u003cbr\u003eRole: Depart/transport_document\u003cbr\u003eObjects per Event: 1..13", "to": "role::Depart::transport_document", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::Depart::transport_document", "hidden": true, "id": "edge::role_object::Depart::transport_document", "label": "0..3", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: transport_document\u003cbr\u003eParticipation: 573/594\u003cbr\u003eEarliest: 0/573\u003cbr\u003eLatest: 573/573\u003cbr\u003eEvents per Object: 0..3", "to": "object::transport_document", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Depart::transport_document", "hidden": true, "id": "edge::role_subrole::earliest::Depart::transport_document", "label": "0/573", "length": 28, "title": "Earliest participants for role Depart/transport_document: 0/573", "to": "subrole::earliest::Depart::transport_document", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Depart::transport_document", "hidden": true, "id": "edge::role_subrole::latest::Depart::transport_document", "label": "573/573", "length": 28, "title": "Latest participants for role Depart/transport_document: 573/573", "to": "subrole::latest::Depart::transport_document", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::Depart", "hidden": true, "id": "edge::event_role::Depart::vehicle", "label": "1..1", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: Depart\u003cbr\u003eRole: Depart/vehicle\u003cbr\u003eObjects per Event: 1..1", "to": "role::Depart::vehicle", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::Depart::vehicle", "hidden": true, "id": "edge::role_object::Depart::vehicle", "label": "1..1", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: vehicle\u003cbr\u003eParticipation: 127/127\u003cbr\u003eEarliest: 0/127\u003cbr\u003eLatest: 127/127\u003cbr\u003eEvents per Object: 1..1", "to": "object::vehicle", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Depart::vehicle", "hidden": true, "id": "edge::role_subrole::earliest::Depart::vehicle", "label": "0/127", "length": 28, "title": "Earliest participants for role Depart/vehicle: 0/127", "to": "subrole::earliest::Depart::vehicle", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Depart::vehicle", "hidden": true, "id": "edge::role_subrole::latest::Depart::vehicle", "label": "127/127", "length": 28, "title": "Latest participants for role Depart/vehicle: 127/127", "to": "subrole::latest::Depart::vehicle", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::Drive to Terminal", "hidden": true, "id": "edge::event_role::Drive to Terminal::container", "label": "1..1", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: Drive to Terminal\u003cbr\u003eRole: Drive to Terminal/container\u003cbr\u003eObjects per Event: 1..1", "to": "role::Drive to Terminal::container", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::Drive to Terminal::container", "hidden": true, "id": "edge::role_object::Drive to Terminal::container", "label": "0..1", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: container\u003cbr\u003eParticipation: 1989/1999\u003cbr\u003eEarliest: 0/1989\u003cbr\u003eLatest: 0/1989\u003cbr\u003eEvents per Object: 0..1", "to": "object::container", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Drive to Terminal::container", "hidden": true, "id": "edge::role_subrole::earliest::Drive to Terminal::container", "label": "0/1989", "length": 28, "title": "Earliest participants for role Drive to Terminal/container: 0/1989", "to": "subrole::earliest::Drive to Terminal::container", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Drive to Terminal::container", "hidden": true, "id": "edge::role_subrole::latest::Drive to Terminal::container", "label": "0/1989", "length": 28, "title": "Latest participants for role Drive to Terminal/container: 0/1989", "to": "subrole::latest::Drive to Terminal::container", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::Drive to Terminal", "hidden": true, "id": "edge::event_role::Drive to Terminal::truck", "label": "1..1", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: Drive to Terminal\u003cbr\u003eRole: Drive to Terminal/truck\u003cbr\u003eObjects per Event: 1..1", "to": "role::Drive to Terminal::truck", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::Drive to Terminal::truck", "hidden": true, "id": "edge::role_object::Drive to Terminal::truck", "label": "322..335", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: truck\u003cbr\u003eParticipation: 6/6\u003cbr\u003eEarliest: 0/6\u003cbr\u003eLatest: 1/6\u003cbr\u003eEvents per Object: 322..335", "to": "object::truck", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Drive to Terminal::truck", "hidden": true, "id": "edge::role_subrole::earliest::Drive to Terminal::truck", "label": "0/6", "length": 28, "title": "Earliest participants for role Drive to Terminal/truck: 0/6", "to": "subrole::earliest::Drive to Terminal::truck", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Drive to Terminal::truck", "hidden": true, "id": "edge::role_subrole::latest::Drive to Terminal::truck", "label": "1/6", "length": 28, "title": "Latest participants for role Drive to Terminal/truck: 1/6", "to": "subrole::latest::Drive to Terminal::truck", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::Load Truck", "hidden": true, "id": "edge::event_role::Load Truck::container", "label": "1..1", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: Load Truck\u003cbr\u003eRole: Load Truck/container\u003cbr\u003eObjects per Event: 1..1", "to": "role::Load Truck::container", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::Load Truck::container", "hidden": true, "id": "edge::role_object::Load Truck::container", "label": "0..6", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: container\u003cbr\u003eParticipation: 1994/1999\u003cbr\u003eEarliest: 0/1994\u003cbr\u003eLatest: 5/1994\u003cbr\u003eEvents per Object: 0..6", "to": "object::container", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Load Truck::container", "hidden": true, "id": "edge::role_subrole::earliest::Load Truck::container", "label": "0/1994", "length": 28, "title": "Earliest participants for role Load Truck/container: 0/1994", "to": "subrole::earliest::Load Truck::container", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Load Truck::container", "hidden": true, "id": "edge::role_subrole::latest::Load Truck::container", "label": "5/1994", "length": 28, "title": "Latest participants for role Load Truck/container: 5/1994", "to": "subrole::latest::Load Truck::container", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::Load Truck", "hidden": true, "id": "edge::event_role::Load Truck::handling_unit", "label": "1..1", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: Load Truck\u003cbr\u003eRole: Load Truck/handling_unit\u003cbr\u003eObjects per Event: 1..1", "to": "role::Load Truck::handling_unit", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::Load Truck::handling_unit", "hidden": true, "id": "edge::role_object::Load Truck::handling_unit", "label": "1..1", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: handling_unit\u003cbr\u003eParticipation: 10553/10553\u003cbr\u003eEarliest: 0/10553\u003cbr\u003eLatest: 10553/10553\u003cbr\u003eEvents per Object: 1..1", "to": "object::handling_unit", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Load Truck::handling_unit", "hidden": true, "id": "edge::role_subrole::earliest::Load Truck::handling_unit", "label": "0/10553", "length": 28, "title": "Earliest participants for role Load Truck/handling_unit: 0/10553", "to": "subrole::earliest::Load Truck::handling_unit", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Load Truck::handling_unit", "hidden": true, "id": "edge::role_subrole::latest::Load Truck::handling_unit", "label": "10553/10553", "length": 28, "title": "Latest participants for role Load Truck/handling_unit: 10553/10553", "to": "subrole::latest::Load Truck::handling_unit", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::Load Truck", "hidden": true, "id": "edge::event_role::Load Truck::truck", "label": "1..1", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: Load Truck\u003cbr\u003eRole: Load Truck/truck\u003cbr\u003eObjects per Event: 1..1", "to": "role::Load Truck::truck", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::Load Truck::truck", "hidden": true, "id": "edge::role_object::Load Truck::truck", "label": "1716..1807", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: truck\u003cbr\u003eParticipation: 6/6\u003cbr\u003eEarliest: 6/6\u003cbr\u003eLatest: 5/6\u003cbr\u003eEvents per Object: 1716..1807", "to": "object::truck", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Load Truck::truck", "hidden": true, "id": "edge::role_subrole::earliest::Load Truck::truck", "label": "6/6", "length": 28, "title": "Earliest participants for role Load Truck/truck: 6/6", "to": "subrole::earliest::Load Truck::truck", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Load Truck::truck", "hidden": true, "id": "edge::role_subrole::latest::Load Truck::truck", "label": "5/6", "length": 28, "title": "Latest participants for role Load Truck/truck: 5/6", "to": "subrole::latest::Load Truck::truck", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::Load to Vehicle", "hidden": true, "id": "edge::event_role::Load to Vehicle::container", "label": "1..1", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: Load to Vehicle\u003cbr\u003eRole: Load to Vehicle/container\u003cbr\u003eObjects per Event: 1..1", "to": "role::Load to Vehicle::container", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::Load to Vehicle::container", "hidden": true, "id": "edge::role_object::Load to Vehicle::container", "label": "0..1", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: container\u003cbr\u003eParticipation: 1966/1999\u003cbr\u003eEarliest: 0/1966\u003cbr\u003eLatest: 10/1966\u003cbr\u003eEvents per Object: 0..1", "to": "object::container", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Load to Vehicle::container", "hidden": true, "id": "edge::role_subrole::earliest::Load to Vehicle::container", "label": "0/1966", "length": 28, "title": "Earliest participants for role Load to Vehicle/container: 0/1966", "to": "subrole::earliest::Load to Vehicle::container", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Load to Vehicle::container", "hidden": true, "id": "edge::role_subrole::latest::Load to Vehicle::container", "label": "10/1966", "length": 28, "title": "Latest participants for role Load to Vehicle/container: 10/1966", "to": "subrole::latest::Load to Vehicle::container", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::Load to Vehicle", "hidden": true, "id": "edge::event_role::Load to Vehicle::forklift", "label": "1..1", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: Load to Vehicle\u003cbr\u003eRole: Load to Vehicle/forklift\u003cbr\u003eObjects per Event: 1..1", "to": "role::Load to Vehicle::forklift", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::Load to Vehicle::forklift", "hidden": true, "id": "edge::role_object::Load to Vehicle::forklift", "label": "651..663", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: forklift\u003cbr\u003eParticipation: 3/3\u003cbr\u003eEarliest: 0/3\u003cbr\u003eLatest: 1/3\u003cbr\u003eEvents per Object: 651..663", "to": "object::forklift", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Load to Vehicle::forklift", "hidden": true, "id": "edge::role_subrole::earliest::Load to Vehicle::forklift", "label": "0/3", "length": 28, "title": "Earliest participants for role Load to Vehicle/forklift: 0/3", "to": "subrole::earliest::Load to Vehicle::forklift", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Load to Vehicle::forklift", "hidden": true, "id": "edge::role_subrole::latest::Load to Vehicle::forklift", "label": "1/3", "length": 28, "title": "Latest participants for role Load to Vehicle/forklift: 1/3", "to": "subrole::latest::Load to Vehicle::forklift", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::Load to Vehicle", "hidden": true, "id": "edge::event_role::Load to Vehicle::vehicle", "label": "0..1", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: Load to Vehicle\u003cbr\u003eRole: Load to Vehicle/vehicle\u003cbr\u003eObjects per Event: 0..1", "to": "role::Load to Vehicle::vehicle", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::Load to Vehicle::vehicle", "hidden": true, "id": "edge::role_object::Load to Vehicle::vehicle", "label": "2..39", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: vehicle\u003cbr\u003eParticipation: 127/127\u003cbr\u003eEarliest: 0/127\u003cbr\u003eLatest: 0/127\u003cbr\u003eEvents per Object: 2..39", "to": "object::vehicle", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Load to Vehicle::vehicle", "hidden": true, "id": "edge::role_subrole::earliest::Load to Vehicle::vehicle", "label": "0/127", "length": 28, "title": "Earliest participants for role Load to Vehicle/vehicle: 0/127", "to": "subrole::earliest::Load to Vehicle::vehicle", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Load to Vehicle::vehicle", "hidden": true, "id": "edge::role_subrole::latest::Load to Vehicle::vehicle", "label": "0/127", "length": 28, "title": "Latest participants for role Load to Vehicle/vehicle: 0/127", "to": "subrole::latest::Load to Vehicle::vehicle", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::Order Empty Containers", "hidden": true, "id": "edge::event_role::Order Empty Containers::container", "label": "0..5", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: Order Empty Containers\u003cbr\u003eRole: Order Empty Containers/container\u003cbr\u003eObjects per Event: 0..5", "to": "role::Order Empty Containers::container", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::Order Empty Containers::container", "hidden": true, "id": "edge::role_object::Order Empty Containers::container", "label": "1..1", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: container\u003cbr\u003eParticipation: 1999/1999\u003cbr\u003eEarliest: 1999/1999\u003cbr\u003eLatest: 4/1999\u003cbr\u003eEvents per Object: 1..1", "to": "object::container", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Order Empty Containers::container", "hidden": true, "id": "edge::role_subrole::earliest::Order Empty Containers::container", "label": "1999/1999", "length": 28, "title": "Earliest participants for role Order Empty Containers/container: 1999/1999", "to": "subrole::earliest::Order Empty Containers::container", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Order Empty Containers::container", "hidden": true, "id": "edge::role_subrole::latest::Order Empty Containers::container", "label": "4/1999", "length": 28, "title": "Latest participants for role Order Empty Containers/container: 4/1999", "to": "subrole::latest::Order Empty Containers::container", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::Order Empty Containers", "hidden": true, "id": "edge::event_role::Order Empty Containers::transport_document", "label": "1..1", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: Order Empty Containers\u003cbr\u003eRole: Order Empty Containers/transport_document\u003cbr\u003eObjects per Event: 1..1", "to": "role::Order Empty Containers::transport_document", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::Order Empty Containers::transport_document", "hidden": true, "id": "edge::role_object::Order Empty Containers::transport_document", "label": "0..1", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: transport_document\u003cbr\u003eParticipation: 593/594\u003cbr\u003eEarliest: 0/593\u003cbr\u003eLatest: 19/593\u003cbr\u003eEvents per Object: 0..1", "to": "object::transport_document", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Order Empty Containers::transport_document", "hidden": true, "id": "edge::role_subrole::earliest::Order Empty Containers::transport_document", "label": "0/593", "length": 28, "title": "Earliest participants for role Order Empty Containers/transport_document: 0/593", "to": "subrole::earliest::Order Empty Containers::transport_document", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Order Empty Containers::transport_document", "hidden": true, "id": "edge::role_subrole::latest::Order Empty Containers::transport_document", "label": "19/593", "length": 28, "title": "Latest participants for role Order Empty Containers/transport_document: 19/593", "to": "subrole::latest::Order Empty Containers::transport_document", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::Pick Up Empty Container", "hidden": true, "id": "edge::event_role::Pick Up Empty Container::container", "label": "1..1", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: Pick Up Empty Container\u003cbr\u003eRole: Pick Up Empty Container/container\u003cbr\u003eObjects per Event: 1..1", "to": "role::Pick Up Empty Container::container", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::Pick Up Empty Container::container", "hidden": true, "id": "edge::role_object::Pick Up Empty Container::container", "label": "0..1", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: container\u003cbr\u003eParticipation: 1995/1999\u003cbr\u003eEarliest: 0/1995\u003cbr\u003eLatest: 1/1995\u003cbr\u003eEvents per Object: 0..1", "to": "object::container", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Pick Up Empty Container::container", "hidden": true, "id": "edge::role_subrole::earliest::Pick Up Empty Container::container", "label": "0/1995", "length": 28, "title": "Earliest participants for role Pick Up Empty Container/container: 0/1995", "to": "subrole::earliest::Pick Up Empty Container::container", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Pick Up Empty Container::container", "hidden": true, "id": "edge::role_subrole::latest::Pick Up Empty Container::container", "label": "1/1995", "length": 28, "title": "Latest participants for role Pick Up Empty Container/container: 1/1995", "to": "subrole::latest::Pick Up Empty Container::container", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::Place in Stock", "hidden": true, "id": "edge::event_role::Place in Stock::container", "label": "1..1", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: Place in Stock\u003cbr\u003eRole: Place in Stock/container\u003cbr\u003eObjects per Event: 1..1", "to": "role::Place in Stock::container", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::Place in Stock::container", "hidden": true, "id": "edge::role_object::Place in Stock::container", "label": "0..1", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: container\u003cbr\u003eParticipation: 1814/1999\u003cbr\u003eEarliest: 0/1814\u003cbr\u003eLatest: 20/1814\u003cbr\u003eEvents per Object: 0..1", "to": "object::container", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Place in Stock::container", "hidden": true, "id": "edge::role_subrole::earliest::Place in Stock::container", "label": "0/1814", "length": 28, "title": "Earliest participants for role Place in Stock/container: 0/1814", "to": "subrole::earliest::Place in Stock::container", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Place in Stock::container", "hidden": true, "id": "edge::role_subrole::latest::Place in Stock::container", "label": "20/1814", "length": 28, "title": "Latest participants for role Place in Stock/container: 20/1814", "to": "subrole::latest::Place in Stock::container", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::Place in Stock", "hidden": true, "id": "edge::event_role::Place in Stock::forklift", "label": "1..1", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: Place in Stock\u003cbr\u003eRole: Place in Stock/forklift\u003cbr\u003eObjects per Event: 1..1", "to": "role::Place in Stock::forklift", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::Place in Stock::forklift", "hidden": true, "id": "edge::role_object::Place in Stock::forklift", "label": "594..626", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: forklift\u003cbr\u003eParticipation: 3/3\u003cbr\u003eEarliest: 0/3\u003cbr\u003eLatest: 0/3\u003cbr\u003eEvents per Object: 594..626", "to": "object::forklift", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Place in Stock::forklift", "hidden": true, "id": "edge::role_subrole::earliest::Place in Stock::forklift", "label": "0/3", "length": 28, "title": "Earliest participants for role Place in Stock/forklift: 0/3", "to": "subrole::earliest::Place in Stock::forklift", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Place in Stock::forklift", "hidden": true, "id": "edge::role_subrole::latest::Place in Stock::forklift", "label": "0/3", "length": 28, "title": "Latest participants for role Place in Stock/forklift: 0/3", "to": "subrole::latest::Place in Stock::forklift", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::Register Customer Order", "hidden": true, "id": "edge::event_role::Register Customer Order::customer_order", "label": "1..1", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: Register Customer Order\u003cbr\u003eRole: Register Customer Order/customer_order\u003cbr\u003eObjects per Event: 1..1", "to": "role::Register Customer Order::customer_order", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::Register Customer Order::customer_order", "hidden": true, "id": "edge::role_object::Register Customer Order::customer_order", "label": "1..1", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: customer_order\u003cbr\u003eParticipation: 600/600\u003cbr\u003eEarliest: 600/600\u003cbr\u003eLatest: 6/600\u003cbr\u003eEvents per Object: 1..1", "to": "object::customer_order", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Register Customer Order::customer_order", "hidden": true, "id": "edge::role_subrole::earliest::Register Customer Order::customer_order", "label": "600/600", "length": 28, "title": "Earliest participants for role Register Customer Order/customer_order: 600/600", "to": "subrole::earliest::Register Customer Order::customer_order", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Register Customer Order::customer_order", "hidden": true, "id": "edge::role_subrole::latest::Register Customer Order::customer_order", "label": "6/600", "length": 28, "title": "Latest participants for role Register Customer Order/customer_order: 6/600", "to": "subrole::latest::Register Customer Order::customer_order", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::Reschedule Container", "hidden": true, "id": "edge::event_role::Reschedule Container::container", "label": "1..1", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: Reschedule Container\u003cbr\u003eRole: Reschedule Container/container\u003cbr\u003eObjects per Event: 1..1", "to": "role::Reschedule Container::container", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::Reschedule Container::container", "hidden": true, "id": "edge::role_object::Reschedule Container::container", "label": "0..1", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: container\u003cbr\u003eParticipation: 36/1999\u003cbr\u003eEarliest: 0/36\u003cbr\u003eLatest: 1/36\u003cbr\u003eEvents per Object: 0..1", "to": "object::container", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Reschedule Container::container", "hidden": true, "id": "edge::role_subrole::earliest::Reschedule Container::container", "label": "0/36", "length": 28, "title": "Earliest participants for role Reschedule Container/container: 0/36", "to": "subrole::earliest::Reschedule Container::container", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Reschedule Container::container", "hidden": true, "id": "edge::role_subrole::latest::Reschedule Container::container", "label": "1/36", "length": 28, "title": "Latest participants for role Reschedule Container/container: 1/36", "to": "subrole::latest::Reschedule Container::container", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::Reschedule Container", "hidden": true, "id": "edge::event_role::Reschedule Container::transport_document", "label": "1..1", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: Reschedule Container\u003cbr\u003eRole: Reschedule Container/transport_document\u003cbr\u003eObjects per Event: 1..1", "to": "role::Reschedule Container::transport_document", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::Reschedule Container::transport_document", "hidden": true, "id": "edge::role_object::Reschedule Container::transport_document", "label": "0..2", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: transport_document\u003cbr\u003eParticipation: 33/594\u003cbr\u003eEarliest: 0/33\u003cbr\u003eLatest: 1/33\u003cbr\u003eEvents per Object: 0..2", "to": "object::transport_document", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Reschedule Container::transport_document", "hidden": true, "id": "edge::role_subrole::earliest::Reschedule Container::transport_document", "label": "0/33", "length": 28, "title": "Earliest participants for role Reschedule Container/transport_document: 0/33", "to": "subrole::earliest::Reschedule Container::transport_document", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Reschedule Container::transport_document", "hidden": true, "id": "edge::role_subrole::latest::Reschedule Container::transport_document", "label": "1/33", "length": 28, "title": "Latest participants for role Reschedule Container/transport_document: 1/33", "to": "subrole::latest::Reschedule Container::transport_document", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::Reschedule Container", "hidden": true, "id": "edge::event_role::Reschedule Container::vehicle", "label": "0..1", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: Reschedule Container\u003cbr\u003eRole: Reschedule Container/vehicle\u003cbr\u003eObjects per Event: 0..1", "to": "role::Reschedule Container::vehicle", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::Reschedule Container::vehicle", "hidden": true, "id": "edge::role_object::Reschedule Container::vehicle", "label": "0..7", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: vehicle\u003cbr\u003eParticipation: 17/127\u003cbr\u003eEarliest: 0/17\u003cbr\u003eLatest: 0/17\u003cbr\u003eEvents per Object: 0..7", "to": "object::vehicle", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Reschedule Container::vehicle", "hidden": true, "id": "edge::role_subrole::earliest::Reschedule Container::vehicle", "label": "0/17", "length": 28, "title": "Earliest participants for role Reschedule Container/vehicle: 0/17", "to": "subrole::earliest::Reschedule Container::vehicle", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Reschedule Container::vehicle", "hidden": true, "id": "edge::role_subrole::latest::Reschedule Container::vehicle", "label": "0/17", "length": 28, "title": "Latest participants for role Reschedule Container/vehicle: 0/17", "to": "subrole::latest::Reschedule Container::vehicle", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::Weigh", "hidden": true, "id": "edge::event_role::Weigh::container", "label": "1..1", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: Weigh\u003cbr\u003eRole: Weigh/container\u003cbr\u003eObjects per Event: 1..1", "to": "role::Weigh::container", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::Weigh::container", "hidden": true, "id": "edge::role_object::Weigh::container", "label": "0..1", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: container\u003cbr\u003eParticipation: 1989/1999\u003cbr\u003eEarliest: 0/1989\u003cbr\u003eLatest: 0/1989\u003cbr\u003eEvents per Object: 0..1", "to": "object::container", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Weigh::container", "hidden": true, "id": "edge::role_subrole::earliest::Weigh::container", "label": "0/1989", "length": 28, "title": "Earliest participants for role Weigh/container: 0/1989", "to": "subrole::earliest::Weigh::container", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Weigh::container", "hidden": true, "id": "edge::role_subrole::latest::Weigh::container", "label": "0/1989", "length": 28, "title": "Latest participants for role Weigh/container: 0/1989", "to": "subrole::latest::Weigh::container", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::Weigh", "hidden": true, "id": "edge::event_role::Weigh::forklift", "label": "1..1", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: Weigh\u003cbr\u003eRole: Weigh/forklift\u003cbr\u003eObjects per Event: 1..1", "to": "role::Weigh::forklift", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::Weigh::forklift", "hidden": true, "id": "edge::role_object::Weigh::forklift", "label": "650..684", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: forklift\u003cbr\u003eParticipation: 3/3\u003cbr\u003eEarliest: 3/3\u003cbr\u003eLatest: 0/3\u003cbr\u003eEvents per Object: 650..684", "to": "object::forklift", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Weigh::forklift", "hidden": true, "id": "edge::role_subrole::earliest::Weigh::forklift", "label": "3/3", "length": 28, "title": "Earliest participants for role Weigh/forklift: 3/3", "to": "subrole::earliest::Weigh::forklift", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Weigh::forklift", "hidden": true, "id": "edge::role_subrole::latest::Weigh::forklift", "label": "0/3", "length": 28, "title": "Latest participants for role Weigh/forklift: 0/3", "to": "subrole::latest::Weigh::forklift", "width": 1.3}]);
+
+                  nodeColors = {};
+                  allNodes = nodes.get({ returnType: "Object" });
+                  for (nodeId in allNodes) {
+                    nodeColors[nodeId] = allNodes[nodeId].color;
+                  }
+                  allEdges = edges.get({ returnType: "Object" });
+                  // adding nodes and edges to the graph
+                  data = {nodes: nodes, edges: edges};
+
+                  var options = {"layout": {"improvedLayout": true}, "physics": {"enabled": false, "solver": "barnesHut", "barnesHut": {"gravitationalConstant": -5200, "centralGravity": 0.26, "springLength": 95, "springConstant": 0.07, "damping": 0.84, "avoidOverlap": 0.65}, "maxVelocity": 4, "minVelocity": 0.45, "stabilization": {"enabled": true, "iterations": 240, "updateInterval": 25, "fit": true}}, "interaction": {"dragNodes": true, "dragView": true, "zoomView": true}, "edges": {"arrows": {"to": {"enabled": false}, "from": {"enabled": false}}, "smooth": {"enabled": false}}};
+
+                  
+
+
+                  
+
+                  network = new vis.Network(container, data, options);
+
+                  
+
+                  
+
+                  
+
+
+                  
+
+                  return network;
+
+              }
+              drawGraph();
+        </script>
+    
+        <style>#event-object-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 460px;
+    height: 100vh;
+    background: #ffffff;
+    border-right: 1px solid #ddd;
+    box-shadow: 2px 0 12px rgba(0, 0, 0, 0.08);
+    z-index: 99999;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.25s ease-in-out;
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+#event-object-sidebar.collapsed {
+    transform: translateX(-100%);
+}
+
+#event-object-toggle {
+    position: absolute;
+    right: -40px;
+    top: 14px;
+    width: 40px;
+    height: 40px;
+    background: #ffffff;
+    border: 1px solid #ddd;
+    border-left: none;
+    border-radius: 0 8px 8px 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: #5f6368;
+    font-size: 18px;
+}
+
+#event-object-sidebar-header {
+    padding: 14px 16px;
+    border-bottom: 1px solid #eee;
+    background: #f8f9fa;
+    font-weight: 600;
+    color: #202124;
+}
+
+#event-object-summary {
+    padding: 10px 16px;
+    border-bottom: 1px solid #f1f3f4;
+    font-size: 12px;
+    color: #5f6368;
+}
+
+#event-object-filters {
+    padding: 10px 16px;
+    border-bottom: 1px solid #f1f3f4;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.event-object-filter-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.event-object-filter-field label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+    color: #5f6368;
+    text-transform: uppercase;
+}
+
+.event-object-filter-list {
+    border: 1px solid #dadce0;
+    border-radius: 6px;
+    background: #fff;
+    color: #3c4043;
+    font-size: 12px;
+    padding: 6px 8px;
+    min-height: 76px;
+    max-height: 140px;
+    overflow-y: auto;
+}
+
+.event-object-filter-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 4px;
+    color: #3c4043;
+    font-size: 12px;
+}
+
+.event-object-filter-item input[type="checkbox"] {
+    margin: 0;
+}
+
+.event-object-filter-item:last-child {
+    margin-bottom: 0;
+}
+
+.event-object-filter-field select:focus {
+    border-color: #1a73e8;
+}
+
+#event-object-clear-filters {
+    align-self: flex-start;
+    border: 1px solid #dadce0;
+    border-radius: 6px;
+    background: #fff;
+    color: #3c4043;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 10px;
+    cursor: pointer;
+}
+
+#event-object-clear-filters:hover {
+    background: #f8f9fa;
+}
+
+#event-object-clear-filters:focus {
+    outline: none;
+    border-color: #1a73e8;
+}
+
+#event-object-details-title {
+    padding: 10px 16px;
+    border-bottom: 1px solid #f1f3f4;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #5f6368;
+}
+
+#event-object-details {
+    flex: 1;
+    overflow-y: auto;
+}
+
+#event-object-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+}
+
+#event-object-table thead th {
+    position: sticky;
+    top: 0;
+    background: #fff;
+    z-index: 2;
+    text-align: left;
+    color: #5f6368;
+    border-bottom: 2px solid #f1f3f4;
+    padding: 8px 10px;
+    font-weight: 600;
+}
+
+#event-object-table td {
+    border-bottom: 1px solid #f1f3f4;
+    padding: 8px 10px;
+    color: #3c4043;
+    vertical-align: top;
+}
+
+#event-object-table tr:hover {
+    background: #f8f9fa;
+}
+
+#event-object-table tr.event-object-role-row {
+    cursor: pointer;
+}
+
+.evt-badge {
+    font-weight: 600;
+    color: #b06000;
+}
+
+.obj-badge {
+    font-weight: 600;
+    color: #1a73e8;
+}
+
+.role-badge {
+    font-weight: 600;
+    color: #188038;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.stat-line {
+    display: block;
+    color: #70757a;
+    font-size: 10px;
+    margin-top: 2px;
+}
+
+#event-object-empty {
+    padding: 18px;
+    color: #70757a;
+    font-size: 12px;
+    text-align: center;
+}
+</style>
+        <div id="event-object-sidebar">
+    <div id="event-object-toggle" title="Toggle Sidebar">◀</div>
+    <div id="event-object-sidebar-header">OCEL Role Explorer</div>
+    <div id="event-object-filters">
+        <div class="event-object-filter-field">
+            <label for="event-object-activity-filter">Activity</label>
+            <div id="event-object-activity-filter-list" class="event-object-filter-list"></div>
+        </div>
+        <div class="event-object-filter-field">
+            <label for="event-object-object-filter">Object Type</label>
+            <div id="event-object-object-filter-list" class="event-object-filter-list"></div>
+        </div>
+        <button id="event-object-clear-filters" type="button">Clear Filters</button>
+    </div>
+    <div id="event-object-summary">All nodes in the graph are collapsed by default. Select activities and object types to filter the view.</div>
+    <div id="event-object-details-title">Selected Details</div>
+    <div id="event-object-details">
+        <table id="event-object-table">
+            <thead>
+                <tr>
+                    <th style="width: 24%;">Role</th>
+                    <th style="width: 20%;">Activity</th>
+                    <th style="width: 20%;">Object Type</th>
+                    <th style="width: 36%;">Population Stats</th>
+                </tr>
+            </thead>
+            <tbody id="event-object-table-body"></tbody>
+        </table>
+        <div id="event-object-empty">Select an element in the graph to view details.</div>
+    </div>
+</div>
+
+        <script>
+            var eventObjectData = [{"activity":"Book Vehicles","otype":"transport_document","part_pop":594,"total_pop":594,"earliest_pop":0,"latest_pop":1,"object_role_min_card":1,"object_role_max_card":1,"event_role_min_card":1,"event_role_max_card":1,"min_card":1,"max_card":1},{"activity":"Book Vehicles","otype":"vehicle","part_pop":127,"total_pop":127,"earliest_pop":127,"latest_pop":0,"object_role_min_card":1,"object_role_max_card":13,"event_role_min_card":0,"event_role_max_card":2,"min_card":1,"max_card":13},{"activity":"Bring to Loading Bay","otype":"container","part_pop":1969,"total_pop":1999,"earliest_pop":0,"latest_pop":2,"object_role_min_card":0,"object_role_max_card":1,"event_role_min_card":1,"event_role_max_card":1,"min_card":0,"max_card":1},{"activity":"Bring to Loading Bay","otype":"forklift","part_pop":3,"total_pop":3,"earliest_pop":0,"latest_pop":2,"object_role_min_card":651,"object_role_max_card":665,"event_role_min_card":1,"event_role_max_card":1,"min_card":651,"max_card":665},{"activity":"Collect Goods","otype":"handling_unit","part_pop":10553,"total_pop":10553,"earliest_pop":10553,"latest_pop":0,"object_role_min_card":1,"object_role_max_card":1,"event_role_min_card":1,"event_role_max_card":1,"min_card":1,"max_card":1},{"activity":"Create Transport Document","otype":"customer_order","part_pop":594,"total_pop":600,"earliest_pop":0,"latest_pop":594,"object_role_min_card":0,"object_role_max_card":1,"event_role_min_card":1,"event_role_max_card":1,"min_card":0,"max_card":1},{"activity":"Create Transport Document","otype":"transport_document","part_pop":594,"total_pop":594,"earliest_pop":594,"latest_pop":0,"object_role_min_card":1,"object_role_max_card":1,"event_role_min_card":1,"event_role_max_card":1,"min_card":1,"max_card":1},{"activity":"Depart","otype":"container","part_pop":1956,"total_pop":1999,"earliest_pop":0,"latest_pop":1956,"object_role_min_card":0,"object_role_max_card":1,"event_role_min_card":2,"event_role_max_card":39,"min_card":0,"max_card":1},{"activity":"Depart","otype":"transport_document","part_pop":573,"total_pop":594,"earliest_pop":0,"latest_pop":573,"object_role_min_card":0,"object_role_max_card":3,"event_role_min_card":1,"event_role_max_card":13,"min_card":0,"max_card":3},{"activity":"Depart","otype":"vehicle","part_pop":127,"total_pop":127,"earliest_pop":0,"latest_pop":127,"object_role_min_card":1,"object_role_max_card":1,"event_role_min_card":1,"event_role_max_card":1,"min_card":1,"max_card":1},{"activity":"Drive to Terminal","otype":"container","part_pop":1989,"total_pop":1999,"earliest_pop":0,"latest_pop":0,"object_role_min_card":0,"object_role_max_card":1,"event_role_min_card":1,"event_role_max_card":1,"min_card":0,"max_card":1},{"activity":"Drive to Terminal","otype":"truck","part_pop":6,"total_pop":6,"earliest_pop":0,"latest_pop":1,"object_role_min_card":322,"object_role_max_card":335,"event_role_min_card":1,"event_role_max_card":1,"min_card":322,"max_card":335},{"activity":"Load Truck","otype":"container","part_pop":1994,"total_pop":1999,"earliest_pop":0,"latest_pop":5,"object_role_min_card":0,"object_role_max_card":6,"event_role_min_card":1,"event_role_max_card":1,"min_card":0,"max_card":6},{"activity":"Load Truck","otype":"handling_unit","part_pop":10553,"total_pop":10553,"earliest_pop":0,"latest_pop":10553,"object_role_min_card":1,"object_role_max_card":1,"event_role_min_card":1,"event_role_max_card":1,"min_card":1,"max_card":1},{"activity":"Load Truck","otype":"truck","part_pop":6,"total_pop":6,"earliest_pop":6,"latest_pop":5,"object_role_min_card":1716,"object_role_max_card":1807,"event_role_min_card":1,"event_role_max_card":1,"min_card":1716,"max_card":1807},{"activity":"Load to Vehicle","otype":"container","part_pop":1966,"total_pop":1999,"earliest_pop":0,"latest_pop":10,"object_role_min_card":0,"object_role_max_card":1,"event_role_min_card":1,"event_role_max_card":1,"min_card":0,"max_card":1},{"activity":"Load to Vehicle","otype":"forklift","part_pop":3,"total_pop":3,"earliest_pop":0,"latest_pop":1,"object_role_min_card":651,"object_role_max_card":663,"event_role_min_card":1,"event_role_max_card":1,"min_card":651,"max_card":663},{"activity":"Load to Vehicle","otype":"vehicle","part_pop":127,"total_pop":127,"earliest_pop":0,"latest_pop":0,"object_role_min_card":2,"object_role_max_card":39,"event_role_min_card":0,"event_role_max_card":1,"min_card":2,"max_card":39},{"activity":"Order Empty Containers","otype":"container","part_pop":1999,"total_pop":1999,"earliest_pop":1999,"latest_pop":4,"object_role_min_card":1,"object_role_max_card":1,"event_role_min_card":0,"event_role_max_card":5,"min_card":1,"max_card":1},{"activity":"Order Empty Containers","otype":"transport_document","part_pop":593,"total_pop":594,"earliest_pop":0,"latest_pop":19,"object_role_min_card":0,"object_role_max_card":1,"event_role_min_card":1,"event_role_max_card":1,"min_card":0,"max_card":1},{"activity":"Pick Up Empty Container","otype":"container","part_pop":1995,"total_pop":1999,"earliest_pop":0,"latest_pop":1,"object_role_min_card":0,"object_role_max_card":1,"event_role_min_card":1,"event_role_max_card":1,"min_card":0,"max_card":1},{"activity":"Place in Stock","otype":"container","part_pop":1814,"total_pop":1999,"earliest_pop":0,"latest_pop":20,"object_role_min_card":0,"object_role_max_card":1,"event_role_min_card":1,"event_role_max_card":1,"min_card":0,"max_card":1},{"activity":"Place in Stock","otype":"forklift","part_pop":3,"total_pop":3,"earliest_pop":0,"latest_pop":0,"object_role_min_card":594,"object_role_max_card":626,"event_role_min_card":1,"event_role_max_card":1,"min_card":594,"max_card":626},{"activity":"Register Customer Order","otype":"customer_order","part_pop":600,"total_pop":600,"earliest_pop":600,"latest_pop":6,"object_role_min_card":1,"object_role_max_card":1,"event_role_min_card":1,"event_role_max_card":1,"min_card":1,"max_card":1},{"activity":"Reschedule Container","otype":"container","part_pop":36,"total_pop":1999,"earliest_pop":0,"latest_pop":1,"object_role_min_card":0,"object_role_max_card":1,"event_role_min_card":1,"event_role_max_card":1,"min_card":0,"max_card":1},{"activity":"Reschedule Container","otype":"transport_document","part_pop":33,"total_pop":594,"earliest_pop":0,"latest_pop":1,"object_role_min_card":0,"object_role_max_card":2,"event_role_min_card":1,"event_role_max_card":1,"min_card":0,"max_card":2},{"activity":"Reschedule Container","otype":"vehicle","part_pop":17,"total_pop":127,"earliest_pop":0,"latest_pop":0,"object_role_min_card":0,"object_role_max_card":7,"event_role_min_card":0,"event_role_max_card":1,"min_card":0,"max_card":7},{"activity":"Weigh","otype":"container","part_pop":1989,"total_pop":1999,"earliest_pop":0,"latest_pop":0,"object_role_min_card":0,"object_role_max_card":1,"event_role_min_card":1,"event_role_max_card":1,"min_card":0,"max_card":1},{"activity":"Weigh","otype":"forklift","part_pop":3,"total_pop":3,"earliest_pop":3,"latest_pop":0,"object_role_min_card":650,"object_role_max_card":684,"event_role_min_card":1,"event_role_max_card":1,"min_card":650,"max_card":684}];
+            var eventObjectSidebar = document.getElementById('event-object-sidebar');
+var eventObjectToggle = document.getElementById('event-object-toggle');
+var eventObjectTitle = document.getElementById('event-object-details-title');
+var eventObjectTableBody = document.getElementById('event-object-table-body');
+var eventObjectEmpty = document.getElementById('event-object-empty');
+var activityFilterList = document.getElementById('event-object-activity-filter-list');
+var objectFilterList = document.getElementById('event-object-object-filter-list');
+var clearFiltersButton = document.getElementById('event-object-clear-filters');
+var physicsSettleToken = 0;
+var filterState = {
+    activities: [],
+    objects: []
+};
+
+function configureDynamicNetwork() {
+    if (typeof network === 'undefined' || !network || typeof network.setOptions !== 'function') {
+        return;
+    }
+
+    network.setOptions({
+        physics: {
+            enabled: false,
+            solver: 'barnesHut',
+            barnesHut: {
+                gravitationalConstant: -5200,
+                centralGravity: 0.26,
+                springLength: 95,
+                springConstant: 0.07,
+                damping: 0.84,
+                avoidOverlap: 0.65
+            },
+            maxVelocity: 4,
+            minVelocity: 0.45,
+            timestep: 0.3,
+            stabilization: {
+                enabled: true,
+                iterations: 240,
+                updateInterval: 25,
+                onlyDynamicEdges: false,
+                fit: true
+            }
+        },
+        interaction: {
+            dragNodes: true,
+            dragView: true,
+            zoomView: true
+        },
+        edges: {
+            arrows: {
+                to: { enabled: false },
+                from: { enabled: false }
+            },
+            smooth: {
+                enabled: false
+            }
+        }
+    });
+}
+
+function runPhysicsSettleBurst() {
+    if (typeof network === 'undefined' || !network || typeof network.setOptions !== 'function') {
+        return;
+    }
+
+    physicsSettleToken += 1;
+    var currentToken = physicsSettleToken;
+
+    network.setOptions({ physics: { enabled: true } });
+
+    if (typeof network.stabilize === 'function') {
+        network.stabilize(180);
+    }
+
+    if (typeof network.once === 'function') {
+        network.once('stabilized', function() {
+            if (currentToken !== physicsSettleToken) return;
+            network.setOptions({ physics: { enabled: false } });
+        });
+    }
+
+    setTimeout(function() {
+        if (currentToken !== physicsSettleToken) return;
+        network.setOptions({ physics: { enabled: false } });
+    }, 1200);
+}
+
+function normalizeRoleNodeAppearance() {
+    if (
+        typeof network === 'undefined' ||
+        !network ||
+        !network.body ||
+        !network.body.data ||
+        !network.body.data.nodes
+    ) {
+        return;
+    }
+
+    var nodeIds = network.body.data.nodes.getIds();
+    var updates = [];
+
+    nodeIds.forEach(function(nodeId) {
+        var nodeIdStr = String(nodeId);
+        if (!nodeIdStr.startsWith('role::')) return;
+
+        var parsedRole = parseRoleKey(nodeIdStr.replace('role::', ''));
+        var roleLabel = parsedRole ? formatRoleDisplay(parsedRole.activity, parsedRole.otype) : nodeIdStr;
+
+        updates.push({
+            id: nodeId,
+            shape: 'circle',
+            label: roleLabel,
+            margin: 2,
+            font: { size: 8, face: 'Arial', color: '#1f4f2b' }
+        });
+    });
+
+    if (updates.length > 0) {
+        network.body.data.nodes.update(updates);
+    }
+}
+
+function getRoleKey(activity, otype) {
+    return String(activity) + '::' + String(otype);
+}
+
+function parseRoleKey(roleKey) {
+    if (!roleKey) return null;
+    var splitIdx = roleKey.lastIndexOf('::');
+    if (splitIdx < 0) return null;
+    return {
+        activity: roleKey.substring(0, splitIdx),
+        otype: roleKey.substring(splitIdx + 2)
+    };
+}
+
+function normalizeRoleToken(value) {
+    return String(value || '').trim();
+}
+
+function formatRoleDisplay(activity, otype) {
+    var activityTokens = normalizeRoleToken(activity)
+        .split(/[^A-Za-z0-9]+/)
+        .filter(function(token) { return token.length > 0; });
+    var objectTokens = normalizeRoleToken(otype)
+        .split(/[^A-Za-z0-9]+/)
+        .filter(function(token) { return token.length > 0; });
+
+    var activityCode = '';
+    if (activityTokens.length >= 2) {
+        activityCode = activityTokens[0].charAt(0) + activityTokens[1].charAt(0);
+    } else if (activityTokens.length === 1) {
+        activityCode = activityTokens[0].slice(0, 2);
+    }
+    if (activityCode.length < 2) {
+        activityCode = (activityCode + 'X').slice(0, 2);
+    }
+
+    var objectCode = objectTokens.length > 0 ? objectTokens[0].charAt(0) : 'X';
+    return 'Role_' + activityCode.toUpperCase() + '_' + objectCode.toUpperCase();
+}
+
+function labelSizeForHex(label, fontSize, padding, minWidth, minHeight) {
+    var lines = String(label || '').split('\n');
+    if (lines.length === 0) {
+        lines = [''];
+    }
+
+    var longestLine = lines.reduce(function(maxLen, line) {
+        return Math.max(maxLen, String(line).length);
+    }, 0);
+    var lineCount = Math.max(lines.length, 1);
+
+    var approxCharWidth = fontSize * 0.72;
+    var approxLineHeight = fontSize * 1.35;
+
+    var width = Math.ceil((longestLine * approxCharWidth) + (padding * 2) + 24);
+    var height = Math.ceil((lineCount * approxLineHeight) + (padding * 2) + 10);
+
+    return {
+        widthConstraint: { minimum: Math.max(width, minWidth) },
+        heightConstraint: { minimum: Math.max(height, minHeight) }
+    };
+}
+
+function hideAllGraphElements() {
+    if (
+        typeof network === 'undefined' ||
+        !network.body ||
+        !network.body.data ||
+        !network.body.data.edges ||
+        !network.body.data.nodes
+    ) {
+        return;
+    }
+
+    var allNodeIds = network.body.data.nodes.getIds();
+    allNodeIds.forEach(function(nodeId) {
+        network.body.data.nodes.update({ id: nodeId, hidden: true });
+    });
+
+    var allEdgeIds = network.body.data.edges.getIds();
+    allEdgeIds.forEach(function(edgeId) {
+        network.body.data.edges.update({ id: edgeId, hidden: true });
+    });
+}
+
+function hasActiveFilter() {
+    var selection = buildSelection();
+    return selection.activities.length > 0 || selection.objects.length > 0;
+}
+
+function setFilterSelection(filterType, values) {
+    var valueSet = {};
+    (values || []).forEach(function(v) {
+        valueSet[String(v)] = true;
+    });
+    filterState[filterType] = Object.keys(valueSet).sort();
+}
+
+function getFilterSelection(filterType) {
+    return (filterState[filterType] || []).slice();
+}
+
+function buildFilterItems(listEl, values, selectedValues, labelFn, filterType) {
+    if (!listEl) return;
+    var selectedSet = {};
+    (selectedValues || []).forEach(function(v) {
+        selectedSet[String(v)] = true;
+    });
+
+    listEl.innerHTML = '';
+
+    values.forEach(function(value) {
+        var item = document.createElement('label');
+        item.className = 'event-object-filter-item';
+
+        var checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.value = value;
+        checkbox.checked = Boolean(selectedSet[value]);
+
+        checkbox.addEventListener('change', function() {
+            var next = getFilterSelection(filterType);
+            var idx = next.indexOf(value);
+            if (checkbox.checked && idx < 0) {
+                next.push(value);
+            }
+            if (!checkbox.checked && idx >= 0) {
+                next.splice(idx, 1);
+            }
+            setFilterSelection(filterType, next);
+            applyGraphFilter();
+        });
+
+        var text = document.createElement('span');
+        text.textContent = labelFn ? labelFn(value) : value;
+
+        item.appendChild(checkbox);
+        item.appendChild(text);
+        listEl.appendChild(item);
+    });
+}
+
+function buildSelection() {
+    return {
+        activities: getFilterSelection('activities'),
+        objects: getFilterSelection('objects')
+    };
+}
+
+function filterRowsBySelection(selection) {
+    var activitySet = {};
+    var objectSet = {};
+
+    (selection.activities || []).forEach(function(v) { activitySet[v] = true; });
+    (selection.objects || []).forEach(function(v) { objectSet[v] = true; });
+
+    var hasActivityFilter = (selection.activities || []).length > 0;
+    var hasObjectFilter = (selection.objects || []).length > 0;
+
+    return eventObjectData.filter(function(row) {
+        if (hasActivityFilter && !activitySet[row.activity]) {
+            return false;
+        }
+        if (hasObjectFilter && !objectSet[row.otype]) {
+            return false;
+        }
+        return true;
+    });
+}
+
+function getFilteredRows() {
+    return filterRowsBySelection(buildSelection());
+}
+
+function setOptionsFromValues(selectEl, values, labelFn, selectedValues) {
+    buildFilterItems(selectEl, values, selectedValues, labelFn, 'activities');
+}
+
+function updateFilterOptions() {
+    if (!activityFilterList || !objectFilterList) {
+        return;
+    }
+
+    var currentSelection = buildSelection();
+
+    var rowsForActivity = filterRowsBySelection({
+        activities: [],
+        objects: currentSelection.objects
+    });
+    var rowsForObject = filterRowsBySelection({
+        activities: currentSelection.activities,
+        objects: []
+    });
+
+    var activityValues = Array.from(new Set(rowsForActivity.map(function(r) { return r.activity; }))).sort();
+    var objectValues = Array.from(new Set(rowsForObject.map(function(r) { return r.otype; }))).sort();
+
+    var validActivitySelection = currentSelection.activities.filter(function(value) {
+        return activityValues.indexOf(value) >= 0;
+    });
+    var validObjectSelection = currentSelection.objects.filter(function(value) {
+        return objectValues.indexOf(value) >= 0;
+    });
+
+    setFilterSelection('activities', validActivitySelection);
+    setFilterSelection('objects', validObjectSelection);
+
+    buildFilterItems(activityFilterList, activityValues, validActivitySelection, function(value) { return value; }, 'activities');
+    buildFilterItems(objectFilterList, objectValues, validObjectSelection, function(value) { return value; }, 'objects');
+}
+
+function setGraphVisibleForRows(rows) {
+    hideAllGraphElements();
+    if (!rows || rows.length === 0) {
+        return;
+    }
+
+    var visibleNodeIds = {};
+    var visibleEdgeIds = {};
+    var dynamicNodeUpdates = [];
+    var dynamicEdgeUpdates = [];
+
+    rows.forEach(function(row) {
+        var activity = row.activity;
+        var otype = row.otype;
+        var earliest = row.earliest_pop != null ? row.earliest_pop : 0;
+        var latest = row.latest_pop != null ? row.latest_pop : 0;
+        var total = row.total_pop != null ? row.total_pop : 0;
+        var part = row.part_pop != null ? row.part_pop : 0;
+        var roleLabel = formatRoleDisplay(activity, otype);
+        var earliestLabel = 'Earliest\n' + String(earliest) + '/' + String(part);
+        var latestLabel = 'Latest\n' + String(latest) + '/' + String(part);
+
+        var roleId = 'role::' + activity + '::' + otype;
+        var earliestSubroleId = 'subrole::earliest::' + activity + '::' + otype;
+        var latestSubroleId = 'subrole::latest::' + activity + '::' + otype;
+
+        dynamicNodeUpdates.push({
+            id: roleId,
+            label: roleLabel,
+            shape: 'circle',
+            margin: 2,
+            font: { size: 8, face: 'Arial', color: '#1f4f2b' }
+        });
+
+        dynamicNodeUpdates.push({
+            id: earliestSubroleId,
+            label: earliestLabel,
+            shape: 'circle',
+            color: { background: '#e6f4ea', border: '#188038', highlight: { background: '#d7f1dd', border: '#188038' } },
+            borderWidth: 2,
+            font: { size: 7, face: 'Arial', color: '#0f5a24' },
+            margin: 2,
+            group: 'subrole'
+        });
+
+        dynamicNodeUpdates.push({
+            id: latestSubroleId,
+            label: latestLabel,
+            shape: 'circle',
+            color: { background: '#fce8e6', border: '#c5221f', highlight: { background: '#f9dedc', border: '#c5221f' } },
+            borderWidth: 2,
+            font: { size: 7, face: 'Arial', color: '#8b1d1a' },
+            margin: 2,
+            group: 'subrole'
+        });
+
+        dynamicEdgeUpdates.push({
+            id: 'edge::role_subrole::earliest::' + activity + '::' + otype,
+            from: roleId,
+            to: earliestSubroleId,
+            label: String(earliest) + '/' + String(part),
+            color: { color: '#34a853', highlight: '#188038' },
+            font: { align: 'horizontal', size: 10, background: '#fafafa', strokeWidth: 1, strokeColor: '#dddddd' },
+            width: 1.3,
+            length: 28
+        });
+
+        dynamicEdgeUpdates.push({
+            id: 'edge::role_subrole::latest::' + activity + '::' + otype,
+            from: roleId,
+            to: latestSubroleId,
+            label: String(latest) + '/' + String(part),
+            color: { color: '#ea4335', highlight: '#c5221f' },
+            font: { align: 'horizontal', size: 10, background: '#fafafa', strokeWidth: 1, strokeColor: '#dddddd' },
+            width: 1.3,
+            length: 28
+        });
+
+        visibleNodeIds['event::' + activity] = true;
+        visibleNodeIds[roleId] = true;
+        visibleNodeIds['object::' + otype] = true;
+        visibleNodeIds[earliestSubroleId] = true;
+        visibleNodeIds[latestSubroleId] = true;
+
+        visibleEdgeIds['edge::event_role::' + activity + '::' + otype] = true;
+        visibleEdgeIds['edge::role_object::' + activity + '::' + otype] = true;
+        visibleEdgeIds['edge::role_subrole::earliest::' + activity + '::' + otype] = true;
+        visibleEdgeIds['edge::role_subrole::latest::' + activity + '::' + otype] = true;
+    });
+
+    var nodeUpdates = Object.keys(visibleNodeIds).map(function(nodeId) {
+        return {
+            id: nodeId,
+            hidden: false
+        };
+    });
+
+    var edgeUpdates = Object.keys(visibleEdgeIds).map(function(edgeId) {
+        var isRoleObjectEdge = String(edgeId).startsWith('edge::role_object::');
+        var isRoleSubroleEdge = String(edgeId).startsWith('edge::role_subrole::');
+        return {
+            id: edgeId,
+            hidden: false,
+            length: isRoleSubroleEdge ? 28 : (isRoleObjectEdge ? 75 : 110),
+            arrows: { to: { enabled: false }, from: { enabled: false } }
+        };
+    });
+
+    if (nodeUpdates.length > 0 && network && network.body && network.body.data && network.body.data.nodes) {
+        network.body.data.nodes.update(nodeUpdates);
+        if (dynamicNodeUpdates.length > 0) {
+            network.body.data.nodes.update(dynamicNodeUpdates);
+        }
+    }
+
+    if (edgeUpdates.length > 0 && network && network.body && network.body.data && network.body.data.edges) {
+        network.body.data.edges.update(edgeUpdates);
+        if (dynamicEdgeUpdates.length > 0) {
+            network.body.data.edges.update(dynamicEdgeUpdates);
+        }
+    }
+}
+
+function applyGraphFilter() {
+    updateFilterOptions();
+    var filteredRows = getFilteredRows();
+    renderEventObjectRows(hasActiveFilter() ? 'Filtered Roles' : 'All Roles', filteredRows);
+
+    if (!hasActiveFilter()) {
+        hideAllGraphElements();
+        if (typeof network !== 'undefined' && network && typeof network.setOptions === 'function') {
+            network.setOptions({ physics: { enabled: false } });
+        }
+        return;
+    }
+
+    setGraphVisibleForRows(filteredRows);
+    runPhysicsSettleBurst();
+}
+
+function populateFilterOptions() {
+    updateFilterOptions();
+}
+
+function syncFiltersFromRole(activity, otype) {
+    setFilterSelection('activities', [activity]);
+    setFilterSelection('objects', [otype]);
+}
+
+function clearAllFilters() {
+    setFilterSelection('activities', []);
+    setFilterSelection('objects', []);
+    applyGraphFilter();
+}
+
+function renderEventObjectRows(title, rows) {
+    eventObjectTitle.textContent = title;
+    eventObjectTableBody.innerHTML = '';
+    if (!rows || rows.length === 0) {
+        eventObjectEmpty.style.display = 'block';
+        return;
+    }
+    eventObjectEmpty.style.display = 'none';
+
+    rows.forEach(function(row) {
+        var tr = document.createElement('tr');
+        var roleKey = getRoleKey(row.activity, row.otype);
+        tr.className = 'event-object-role-row';
+        tr.dataset.roleKey = roleKey;
+        var part = String(row.part_pop) + '/' + String(row.total_pop);
+        var earliest = String(row.earliest_pop) + '/' + String(row.part_pop);
+        var latest = String(row.latest_pop) + '/' + String(row.part_pop);
+        var objectRoleMin = row.object_role_min_card != null ? row.object_role_min_card : row.min_card;
+        var objectRoleMax = row.object_role_max_card != null ? row.object_role_max_card : row.max_card;
+        var eventRoleMin = row.event_role_min_card != null ? row.event_role_min_card : row.min_card;
+        var eventRoleMax = row.event_role_max_card != null ? row.event_role_max_card : row.max_card;
+        var objectRoleCard = String(objectRoleMin) + '..' + String(objectRoleMax);
+        var eventRoleCard = String(eventRoleMin) + '..' + String(eventRoleMax);
+        var roleDisplay = formatRoleDisplay(row.activity, row.otype);
+        tr.innerHTML = `
+            <td><span class="role-badge">${roleDisplay}</span></td>
+            <td><span class="evt-badge">${row.activity}</span></td>
+            <td><span class="obj-badge">${row.otype}</span></td>
+            <td>
+                <span class="stat-line">Participation: ${part}</span>
+                <span class="stat-line">Earliest: ${earliest}</span>
+                <span class="stat-line">Latest: ${latest}</span>
+                <span class="stat-line">Global Card: ${objectRoleCard}</span>
+                <span class="stat-line">Individual Card: ${eventRoleCard}</span>
+            </td>
+        `;
+
+        tr.addEventListener('click', function() {
+            syncFiltersFromRole(row.activity, row.otype);
+            applyGraphFilter();
+        });
+
+        eventObjectTableBody.appendChild(tr);
+    });
+
+    if (eventObjectSidebar.classList.contains('collapsed')) {
+        eventObjectSidebar.classList.remove('collapsed');
+        eventObjectToggle.textContent = '◀';
+    }
+}
+
+eventObjectToggle.addEventListener('click', function() {
+    eventObjectSidebar.classList.toggle('collapsed');
+    eventObjectToggle.textContent = eventObjectSidebar.classList.contains('collapsed') ? '▶' : '◀';
+});
+
+if (clearFiltersButton) {
+    clearFiltersButton.addEventListener('click', clearAllFilters);
+}
+
+populateFilterOptions();
+applyGraphFilter();
+
+var waitNetwork = setInterval(function() {
+    if (typeof network === 'undefined') return;
+    clearInterval(waitNetwork);
+    normalizeRoleNodeAppearance();
+    configureDynamicNetwork();
+    hideAllGraphElements();
+}, 200);
+
+        </script>
+        
+</body>
+</html>

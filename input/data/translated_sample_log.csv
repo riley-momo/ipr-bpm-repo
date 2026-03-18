@@ -1,0 +1,13 @@
+caseID,activityID,eventID,timestamp,resourceID,transition,processID
+C_case_0,A_activity_A,E_event_0,2016-01-01 09:00:00+00:00,user_1,T_start,P1
+C_case_0,A_activity_A,E_event_1,2016-01-01 09:15:00+00:00,user_1,T_complete,P1
+C_case_0,A_activity_C,E_event_2,2016-01-01 09:35:00+00:00,user_2,T_complete,P1
+C_case_0,A_activity_C,E_event_11,2016-01-01 09:20:00+00:00,user_2,T_start,P1
+C_case_1,A_activity_A,E_event_3,2016-01-02 09:00:00+00:00,user_1,T_complete,P1
+C_case_1,A_activity_B,E_event_10,2016-01-02 08:50:00+00:00,user_0,T_start,P1
+C_case_1,A_activity_B,E_event_4,2016-01-02 09:00:00+00:00,user_0,T_complete,P1
+C_case_1,A_activity_C,E_event_5,2016-01-03 09:00:00+00:00,user_0,T_complete,P1
+C_case_2,A_activity_A,E_event_6,2016-01-01 09:00:00+00:00,user_1,T_complete,P1
+C_case_2,A_activity_B,E_event_7,2016-01-01 09:10:00+00:00,user_1,T_complete,P1
+C_case_2,A_activity_C,E_event_8,2016-01-01 09:15:00+00:00,user_2,T_complete,P1
+C_case_2,A_activity_D,E_event_9,2017-01-06 10:35:00+00:00,user_1,T_complete,P1

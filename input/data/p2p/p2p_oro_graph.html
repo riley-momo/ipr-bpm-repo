@@ -1,0 +1,929 @@
+<html>
+    <head>
+        <meta charset="utf-8">
+        
+            <script src="lib/bindings/utils.js"></script>
+            <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.2/dist/dist/vis-network.min.css" integrity="sha512-WgxfT5LWjfszlPHXRmBWHkV2eceiWTOBvrKCNbdgDYTHrT2AeLCGbF4sZlZw3UMN3WtL0tGUoIAKsu8mllg/XA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.2/dist/vis-network.min.js" integrity="sha512-LnvoEWDFrqGHlHmDD2101OrLcbsfkrzoSpvtSQtxK3RMnRV0eOkhhBN2dXHKRrUU8p2DGRTk35n4O8nWSVe1mQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+            
+        
+<center>
+<h1></h1>
+</center>
+
+<!-- <link rel="stylesheet" href="../node_modules/vis/dist/vis.min.css" type="text/css" />
+<script type="text/javascript" src="../node_modules/vis/dist/vis.js"> </script>-->
+        <link
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/css/bootstrap.min.css"
+          rel="stylesheet"
+          integrity="sha384-eOJMYsd53ii+scO/bJGFsiCZc+5NDVN2yr8+0RDqr0Ql0h+rP48ckxlpbzKgwra6"
+          crossorigin="anonymous"
+        />
+        <script
+          src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/js/bootstrap.bundle.min.js"
+          integrity="sha384-JEW9xMcG8R+pH31jmWH6WWP0WintQrMb4s7ZOdauHnUtxwoG2vI5DkLtS3qm9Ekf"
+          crossorigin="anonymous"
+        ></script>
+
+
+        <center>
+          <h1></h1>
+        </center>
+        <style type="text/css">
+
+             #mynetwork {
+                 width: 100%;
+                 height: 100vh;
+                 background-color: #f0f2f5;
+                 border: 1px solid lightgray;
+                 position: relative;
+                 float: left;
+             }
+
+             
+
+             
+
+             
+        </style>
+    </head>
+
+
+    <body>
+        <div class="card" style="width: 100%">
+            
+            
+            <div id="mynetwork" class="card-body"></div>
+        </div>
+
+        
+        
+
+        <script type="text/javascript">
+
+              // initialize global variables.
+              var edges;
+              var nodes;
+              var allNodes;
+              var allEdges;
+              var nodeColors;
+              var originalNodes;
+              var network;
+              var container;
+              var options, data;
+              var filter = {
+                  item : '',
+                  property : '',
+                  value : []
+              };
+
+              
+
+              
+
+              // This method is responsible for drawing the graph, returns the drawn network
+              function drawGraph() {
+                  var container = document.getElementById('mynetwork');
+
+                  
+
+                  // parsing and collecting nodes and edges from the python
+                  nodes = new vis.DataSet([{"borderWidth": 2, "font": {"color": "#333"}, "group": "event", "id": "event::Approve Purchase Order", "label": "Activity\nApprove Purchase Order", "margin": 14, "physics": true, "shadow": true, "shape": "ellipse", "title": "Activity: Approve Purchase Order", "x": -675.0, "y": 170}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "event", "id": "event::Approve Purchase Requisition", "label": "Activity\nApprove Purchase Requisition", "margin": 14, "physics": true, "shadow": true, "shape": "ellipse", "title": "Activity: Approve Purchase Requisition", "x": -525.0, "y": 170}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "event", "id": "event::Create Goods Receipt", "label": "Activity\nCreate Goods Receipt", "margin": 14, "physics": true, "shadow": true, "shape": "ellipse", "title": "Activity: Create Goods Receipt", "x": -375.0, "y": 170}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "event", "id": "event::Create Invoice Receipt", "label": "Activity\nCreate Invoice Receipt", "margin": 14, "physics": true, "shadow": true, "shape": "ellipse", "title": "Activity: Create Invoice Receipt", "x": -225.0, "y": 170}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "event", "id": "event::Create Purchase Order", "label": "Activity\nCreate Purchase Order", "margin": 14, "physics": true, "shadow": true, "shape": "ellipse", "title": "Activity: Create Purchase Order", "x": -75.0, "y": 170}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "event", "id": "event::Create Purchase Requisition", "label": "Activity\nCreate Purchase Requisition", "margin": 14, "physics": true, "shadow": true, "shape": "ellipse", "title": "Activity: Create Purchase Requisition", "x": 75.0, "y": 170}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "event", "id": "event::Create Request for Quotation", "label": "Activity\nCreate Request for Quotation", "margin": 14, "physics": true, "shadow": true, "shape": "ellipse", "title": "Activity: Create Request for Quotation", "x": 225.0, "y": 170}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "event", "id": "event::Delegate Purchase Requisition Approval", "label": "Activity\nDelegate Purchase Requisition Approval", "margin": 14, "physics": true, "shadow": true, "shape": "ellipse", "title": "Activity: Delegate Purchase Requisition Approval", "x": 375.0, "y": 170}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "event", "id": "event::Execute Payment", "label": "Activity\nExecute Payment", "margin": 14, "physics": true, "shadow": true, "shape": "ellipse", "title": "Activity: Execute Payment", "x": 525.0, "y": 170}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "event", "id": "event::Perform Two-Way Match", "label": "Activity\nPerform Two-Way Match", "margin": 14, "physics": true, "shadow": true, "shape": "ellipse", "title": "Activity: Perform Two-Way Match", "x": 675.0, "y": 170}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::Approve Purchase Order::purchase_order", "label": "Role_AP_P", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_AP_P\u003cbr\u003eActivity: Approve Purchase Order\u003cbr\u003eObject Type: purchase_order\u003cbr\u003eParticipation: 1598/1598\u003cbr\u003eEarliest: 0/1598\u003cbr\u003eLatest: 0/1598\u003cbr\u003eEvents per Object: 1..1\u003cbr\u003eObjects per Event: 1..1", "x": -2325.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::Approve Purchase Order::purchase_order", "label": "Earliest\n0/1598", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_AP_P\u003cbr\u003eEarliest Participants: 0/1598", "x": -2371.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::Approve Purchase Order::purchase_order", "label": "Latest\n0/1598", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_AP_P\u003cbr\u003eLatest Participants: 0/1598", "x": -2279.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::Approve Purchase Order::quotation", "label": "Role_AP_Q", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_AP_Q\u003cbr\u003eActivity: Approve Purchase Order\u003cbr\u003eObject Type: quotation\u003cbr\u003eParticipation: 927/927\u003cbr\u003eEarliest: 0/927\u003cbr\u003eLatest: 927/927\u003cbr\u003eEvents per Object: 1..4\u003cbr\u003eObjects per Event: 1..1", "x": -2175.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::Approve Purchase Order::quotation", "label": "Earliest\n0/927", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_AP_Q\u003cbr\u003eEarliest Participants: 0/927", "x": -2221.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::Approve Purchase Order::quotation", "label": "Latest\n927/927", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_AP_Q\u003cbr\u003eLatest Participants: 927/927", "x": -2129.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::Approve Purchase Order::resource", "label": "Role_AP_R", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_AP_R\u003cbr\u003eActivity: Approve Purchase Order\u003cbr\u003eObject Type: resource\u003cbr\u003eParticipation: 1/6\u003cbr\u003eEarliest: 1/1\u003cbr\u003eLatest: 1/1\u003cbr\u003eEvents per Object: 0..1598\u003cbr\u003eObjects per Event: 1..1", "x": -2025.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::Approve Purchase Order::resource", "label": "Earliest\n1/1", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_AP_R\u003cbr\u003eEarliest Participants: 1/1", "x": -2071.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::Approve Purchase Order::resource", "label": "Latest\n1/1", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_AP_R\u003cbr\u003eLatest Participants: 1/1", "x": -1979.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::Approve Purchase Requisition::material", "label": "Role_AP_M", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_AP_M\u003cbr\u003eActivity: Approve Purchase Requisition\u003cbr\u003eObject Type: material\u003cbr\u003eParticipation: 1499/1807\u003cbr\u003eEarliest: 0/1499\u003cbr\u003eLatest: 1499/1499\u003cbr\u003eEvents per Object: 0..1\u003cbr\u003eObjects per Event: 1..4", "x": -1875.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::Approve Purchase Requisition::material", "label": "Earliest\n0/1499", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_AP_M\u003cbr\u003eEarliest Participants: 0/1499", "x": -1921.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::Approve Purchase Requisition::material", "label": "Latest\n1499/1499", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_AP_M\u003cbr\u003eLatest Participants: 1499/1499", "x": -1829.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::Approve Purchase Requisition::purchase_requisition", "label": "Role_AP_P", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_AP_P\u003cbr\u003eActivity: Approve Purchase Requisition\u003cbr\u003eObject Type: purchase_requisition\u003cbr\u003eParticipation: 607/927\u003cbr\u003eEarliest: 0/607\u003cbr\u003eLatest: 0/607\u003cbr\u003eEvents per Object: 0..1\u003cbr\u003eObjects per Event: 1..1", "x": -1725.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::Approve Purchase Requisition::purchase_requisition", "label": "Earliest\n0/607", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_AP_P\u003cbr\u003eEarliest Participants: 0/607", "x": -1771.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::Approve Purchase Requisition::purchase_requisition", "label": "Latest\n0/607", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_AP_P\u003cbr\u003eLatest Participants: 0/607", "x": -1679.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::Approve Purchase Requisition::resource", "label": "Role_AP_R", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_AP_R\u003cbr\u003eActivity: Approve Purchase Requisition\u003cbr\u003eObject Type: resource\u003cbr\u003eParticipation: 1/6\u003cbr\u003eEarliest: 1/1\u003cbr\u003eLatest: 1/1\u003cbr\u003eEvents per Object: 0..607\u003cbr\u003eObjects per Event: 1..1", "x": -1575.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::Approve Purchase Requisition::resource", "label": "Earliest\n1/1", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_AP_R\u003cbr\u003eEarliest Participants: 1/1", "x": -1621.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::Approve Purchase Requisition::resource", "label": "Latest\n1/1", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_AP_R\u003cbr\u003eLatest Participants: 1/1", "x": -1529.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::Create Goods Receipt::goods_receipt", "label": "Role_CG_G", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_CG_G\u003cbr\u003eActivity: Create Goods Receipt\u003cbr\u003eObject Type: goods_receipt\u003cbr\u003eParticipation: 1941/1941\u003cbr\u003eEarliest: 1941/1941\u003cbr\u003eLatest: 197/1941\u003cbr\u003eEvents per Object: 1..4\u003cbr\u003eObjects per Event: 1..1", "x": -1425.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::Create Goods Receipt::goods_receipt", "label": "Earliest\n1941/1941", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_CG_G\u003cbr\u003eEarliest Participants: 1941/1941", "x": -1471.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::Create Goods Receipt::goods_receipt", "label": "Latest\n197/1941", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_CG_G\u003cbr\u003eLatest Participants: 197/1941", "x": -1379.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::Create Goods Receipt::purchase_order", "label": "Role_CG_P", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_CG_P\u003cbr\u003eActivity: Create Goods Receipt\u003cbr\u003eObject Type: purchase_order\u003cbr\u003eParticipation: 1598/1598\u003cbr\u003eEarliest: 0/1598\u003cbr\u003eLatest: 200/1598\u003cbr\u003eEvents per Object: 1..4\u003cbr\u003eObjects per Event: 1..1", "x": -1275.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::Create Goods Receipt::purchase_order", "label": "Earliest\n0/1598", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_CG_P\u003cbr\u003eEarliest Participants: 0/1598", "x": -1321.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::Create Goods Receipt::purchase_order", "label": "Latest\n200/1598", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_CG_P\u003cbr\u003eLatest Participants: 200/1598", "x": -1229.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::Create Goods Receipt::resource", "label": "Role_CG_R", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_CG_R\u003cbr\u003eActivity: Create Goods Receipt\u003cbr\u003eObject Type: resource\u003cbr\u003eParticipation: 1/6\u003cbr\u003eEarliest: 1/1\u003cbr\u003eLatest: 1/1\u003cbr\u003eEvents per Object: 0..4042\u003cbr\u003eObjects per Event: 1..1", "x": -1125.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::Create Goods Receipt::resource", "label": "Earliest\n1/1", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_CG_R\u003cbr\u003eEarliest Participants: 1/1", "x": -1171.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::Create Goods Receipt::resource", "label": "Latest\n1/1", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_CG_R\u003cbr\u003eLatest Participants: 1/1", "x": -1079.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::Create Invoice Receipt::goods_receipt", "label": "Role_CI_G", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_CI_G\u003cbr\u003eActivity: Create Invoice Receipt\u003cbr\u003eObject Type: goods_receipt\u003cbr\u003eParticipation: 1941/1941\u003cbr\u003eEarliest: 0/1941\u003cbr\u003eLatest: 0/1941\u003cbr\u003eEvents per Object: 1..1\u003cbr\u003eObjects per Event: 1..1", "x": -975.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::Create Invoice Receipt::goods_receipt", "label": "Earliest\n0/1941", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_CI_G\u003cbr\u003eEarliest Participants: 0/1941", "x": -1021.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::Create Invoice Receipt::goods_receipt", "label": "Latest\n0/1941", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_CI_G\u003cbr\u003eLatest Participants: 0/1941", "x": -929.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::Create Invoice Receipt::invoice_receipt", "label": "Role_CI_I", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_CI_I\u003cbr\u003eActivity: Create Invoice Receipt\u003cbr\u003eObject Type: invoice_receipt\u003cbr\u003eParticipation: 927/927\u003cbr\u003eEarliest: 927/927\u003cbr\u003eLatest: 0/927\u003cbr\u003eEvents per Object: 1..4\u003cbr\u003eObjects per Event: 1..1", "x": -825.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::Create Invoice Receipt::invoice_receipt", "label": "Earliest\n927/927", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_CI_I\u003cbr\u003eEarliest Participants: 927/927", "x": -871.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::Create Invoice Receipt::invoice_receipt", "label": "Latest\n0/927", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_CI_I\u003cbr\u003eLatest Participants: 0/927", "x": -779.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::Create Invoice Receipt::resource", "label": "Role_CI_R", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_CI_R\u003cbr\u003eActivity: Create Invoice Receipt\u003cbr\u003eObject Type: resource\u003cbr\u003eParticipation: 1/6\u003cbr\u003eEarliest: 1/1\u003cbr\u003eLatest: 0/1\u003cbr\u003eEvents per Object: 0..1941\u003cbr\u003eObjects per Event: 1..1", "x": -675.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::Create Invoice Receipt::resource", "label": "Earliest\n1/1", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_CI_R\u003cbr\u003eEarliest Participants: 1/1", "x": -721.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::Create Invoice Receipt::resource", "label": "Latest\n0/1", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_CI_R\u003cbr\u003eLatest Participants: 0/1", "x": -629.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::Create Purchase Order::purchase_order", "label": "Role_CP_P", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_CP_P\u003cbr\u003eActivity: Create Purchase Order\u003cbr\u003eObject Type: purchase_order\u003cbr\u003eParticipation: 1598/1598\u003cbr\u003eEarliest: 1598/1598\u003cbr\u003eLatest: 0/1598\u003cbr\u003eEvents per Object: 1..1\u003cbr\u003eObjects per Event: 1..1", "x": -525.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::Create Purchase Order::purchase_order", "label": "Earliest\n1598/1598", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_CP_P\u003cbr\u003eEarliest Participants: 1598/1598", "x": -571.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::Create Purchase Order::purchase_order", "label": "Latest\n0/1598", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_CP_P\u003cbr\u003eLatest Participants: 0/1598", "x": -479.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::Create Purchase Order::quotation", "label": "Role_CP_Q", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_CP_Q\u003cbr\u003eActivity: Create Purchase Order\u003cbr\u003eObject Type: quotation\u003cbr\u003eParticipation: 927/927\u003cbr\u003eEarliest: 0/927\u003cbr\u003eLatest: 0/927\u003cbr\u003eEvents per Object: 1..4\u003cbr\u003eObjects per Event: 1..1", "x": -375.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::Create Purchase Order::quotation", "label": "Earliest\n0/927", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_CP_Q\u003cbr\u003eEarliest Participants: 0/927", "x": -421.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::Create Purchase Order::quotation", "label": "Latest\n0/927", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_CP_Q\u003cbr\u003eLatest Participants: 0/927", "x": -329.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::Create Purchase Order::resource", "label": "Role_CP_R", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_CP_R\u003cbr\u003eActivity: Create Purchase Order\u003cbr\u003eObject Type: resource\u003cbr\u003eParticipation: 1/6\u003cbr\u003eEarliest: 0/1\u003cbr\u003eLatest: 1/1\u003cbr\u003eEvents per Object: 0..1598\u003cbr\u003eObjects per Event: 1..1", "x": -225.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::Create Purchase Order::resource", "label": "Earliest\n0/1", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_CP_R\u003cbr\u003eEarliest Participants: 0/1", "x": -271.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::Create Purchase Order::resource", "label": "Latest\n1/1", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_CP_R\u003cbr\u003eLatest Participants: 1/1", "x": -179.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::Create Purchase Requisition::material", "label": "Role_CP_M", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_CP_M\u003cbr\u003eActivity: Create Purchase Requisition\u003cbr\u003eObject Type: material\u003cbr\u003eParticipation: 1807/1807\u003cbr\u003eEarliest: 1807/1807\u003cbr\u003eLatest: 0/1807\u003cbr\u003eEvents per Object: 1..1\u003cbr\u003eObjects per Event: 1..4", "x": -75.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::Create Purchase Requisition::material", "label": "Earliest\n1807/1807", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_CP_M\u003cbr\u003eEarliest Participants: 1807/1807", "x": -121.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::Create Purchase Requisition::material", "label": "Latest\n0/1807", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_CP_M\u003cbr\u003eLatest Participants: 0/1807", "x": -29.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::Create Purchase Requisition::purchase_requisition", "label": "Role_CP_P", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_CP_P\u003cbr\u003eActivity: Create Purchase Requisition\u003cbr\u003eObject Type: purchase_requisition\u003cbr\u003eParticipation: 729/927\u003cbr\u003eEarliest: 729/729\u003cbr\u003eLatest: 0/729\u003cbr\u003eEvents per Object: 0..1\u003cbr\u003eObjects per Event: 1..1", "x": 75.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::Create Purchase Requisition::purchase_requisition", "label": "Earliest\n729/729", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_CP_P\u003cbr\u003eEarliest Participants: 729/729", "x": 29.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::Create Purchase Requisition::purchase_requisition", "label": "Latest\n0/729", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_CP_P\u003cbr\u003eLatest Participants: 0/729", "x": 121.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::Create Purchase Requisition::resource", "label": "Role_CP_R", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_CP_R\u003cbr\u003eActivity: Create Purchase Requisition\u003cbr\u003eObject Type: resource\u003cbr\u003eParticipation: 1/6\u003cbr\u003eEarliest: 1/1\u003cbr\u003eLatest: 1/1\u003cbr\u003eEvents per Object: 0..729\u003cbr\u003eObjects per Event: 1..1", "x": 225.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::Create Purchase Requisition::resource", "label": "Earliest\n1/1", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_CP_R\u003cbr\u003eEarliest Participants: 1/1", "x": 179.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::Create Purchase Requisition::resource", "label": "Latest\n1/1", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_CP_R\u003cbr\u003eLatest Participants: 1/1", "x": 271.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::Create Request for Quotation::purchase_requisition", "label": "Role_CR_P", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_CR_P\u003cbr\u003eActivity: Create Request for Quotation\u003cbr\u003eObject Type: purchase_requisition\u003cbr\u003eParticipation: 927/927\u003cbr\u003eEarliest: 198/927\u003cbr\u003eLatest: 927/927\u003cbr\u003eEvents per Object: 1..1\u003cbr\u003eObjects per Event: 1..1", "x": 375.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::Create Request for Quotation::purchase_requisition", "label": "Earliest\n198/927", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_CR_P\u003cbr\u003eEarliest Participants: 198/927", "x": 329.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::Create Request for Quotation::purchase_requisition", "label": "Latest\n927/927", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_CR_P\u003cbr\u003eLatest Participants: 927/927", "x": 421.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::Create Request for Quotation::quotation", "label": "Role_CR_Q", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_CR_Q\u003cbr\u003eActivity: Create Request for Quotation\u003cbr\u003eObject Type: quotation\u003cbr\u003eParticipation: 927/927\u003cbr\u003eEarliest: 927/927\u003cbr\u003eLatest: 0/927\u003cbr\u003eEvents per Object: 1..1\u003cbr\u003eObjects per Event: 1..1", "x": 525.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::Create Request for Quotation::quotation", "label": "Earliest\n927/927", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_CR_Q\u003cbr\u003eEarliest Participants: 927/927", "x": 479.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::Create Request for Quotation::quotation", "label": "Latest\n0/927", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_CR_Q\u003cbr\u003eLatest Participants: 0/927", "x": 571.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::Create Request for Quotation::resource", "label": "Role_CR_R", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_CR_R\u003cbr\u003eActivity: Create Request for Quotation\u003cbr\u003eObject Type: resource\u003cbr\u003eParticipation: 1/6\u003cbr\u003eEarliest: 1/1\u003cbr\u003eLatest: 0/1\u003cbr\u003eEvents per Object: 0..927\u003cbr\u003eObjects per Event: 1..1", "x": 675.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::Create Request for Quotation::resource", "label": "Earliest\n1/1", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_CR_R\u003cbr\u003eEarliest Participants: 1/1", "x": 629.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::Create Request for Quotation::resource", "label": "Latest\n0/1", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_CR_R\u003cbr\u003eLatest Participants: 0/1", "x": 721.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::Delegate Purchase Requisition Approval::material", "label": "Role_DP_M", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_DP_M\u003cbr\u003eActivity: Delegate Purchase Requisition Approval\u003cbr\u003eObject Type: material\u003cbr\u003eParticipation: 308/1807\u003cbr\u003eEarliest: 0/308\u003cbr\u003eLatest: 308/308\u003cbr\u003eEvents per Object: 0..1\u003cbr\u003eObjects per Event: 1..4", "x": 825.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::Delegate Purchase Requisition Approval::material", "label": "Earliest\n0/308", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_DP_M\u003cbr\u003eEarliest Participants: 0/308", "x": 779.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::Delegate Purchase Requisition Approval::material", "label": "Latest\n308/308", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_DP_M\u003cbr\u003eLatest Participants: 308/308", "x": 871.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::Delegate Purchase Requisition Approval::purchase_requisition", "label": "Role_DP_P", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_DP_P\u003cbr\u003eActivity: Delegate Purchase Requisition Approval\u003cbr\u003eObject Type: purchase_requisition\u003cbr\u003eParticipation: 122/927\u003cbr\u003eEarliest: 0/122\u003cbr\u003eLatest: 0/122\u003cbr\u003eEvents per Object: 0..1\u003cbr\u003eObjects per Event: 1..1", "x": 975.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::Delegate Purchase Requisition Approval::purchase_requisition", "label": "Earliest\n0/122", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_DP_P\u003cbr\u003eEarliest Participants: 0/122", "x": 929.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::Delegate Purchase Requisition Approval::purchase_requisition", "label": "Latest\n0/122", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_DP_P\u003cbr\u003eLatest Participants: 0/122", "x": 1021.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::Delegate Purchase Requisition Approval::resource", "label": "Role_DP_R", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_DP_R\u003cbr\u003eActivity: Delegate Purchase Requisition Approval\u003cbr\u003eObject Type: resource\u003cbr\u003eParticipation: 1/6\u003cbr\u003eEarliest: 0/1\u003cbr\u003eLatest: 0/1\u003cbr\u003eEvents per Object: 0..122\u003cbr\u003eObjects per Event: 1..1", "x": 1125.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::Delegate Purchase Requisition Approval::resource", "label": "Earliest\n0/1", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_DP_R\u003cbr\u003eEarliest Participants: 0/1", "x": 1079.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::Delegate Purchase Requisition Approval::resource", "label": "Latest\n0/1", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_DP_R\u003cbr\u003eLatest Participants: 0/1", "x": 1171.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::Execute Payment::goods_receipt", "label": "Role_EP_G", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_EP_G\u003cbr\u003eActivity: Execute Payment\u003cbr\u003eObject Type: goods_receipt\u003cbr\u003eParticipation: 1941/1941\u003cbr\u003eEarliest: 0/1941\u003cbr\u003eLatest: 1744/1941\u003cbr\u003eEvents per Object: 1..5\u003cbr\u003eObjects per Event: 1..4", "x": 1275.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::Execute Payment::goods_receipt", "label": "Earliest\n0/1941", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_EP_G\u003cbr\u003eEarliest Participants: 0/1941", "x": 1229.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::Execute Payment::goods_receipt", "label": "Latest\n1744/1941", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_EP_G\u003cbr\u003eLatest Participants: 1744/1941", "x": 1321.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::Execute Payment::invoice_receipt", "label": "Role_EP_I", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_EP_I\u003cbr\u003eActivity: Execute Payment\u003cbr\u003eObject Type: invoice_receipt\u003cbr\u003eParticipation: 927/927\u003cbr\u003eEarliest: 0/927\u003cbr\u003eLatest: 927/927\u003cbr\u003eEvents per Object: 1..5\u003cbr\u003eObjects per Event: 1..1", "x": 1425.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::Execute Payment::invoice_receipt", "label": "Earliest\n0/927", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_EP_I\u003cbr\u003eEarliest Participants: 0/927", "x": 1379.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::Execute Payment::invoice_receipt", "label": "Latest\n927/927", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_EP_I\u003cbr\u003eLatest Participants: 927/927", "x": 1471.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::Execute Payment::payment", "label": "Role_EP_P", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_EP_P\u003cbr\u003eActivity: Execute Payment\u003cbr\u003eObject Type: payment\u003cbr\u003eParticipation: 927/927\u003cbr\u003eEarliest: 927/927\u003cbr\u003eLatest: 927/927\u003cbr\u003eEvents per Object: 1..5\u003cbr\u003eObjects per Event: 1..1", "x": 1575.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::Execute Payment::payment", "label": "Earliest\n927/927", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_EP_P\u003cbr\u003eEarliest Participants: 927/927", "x": 1529.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::Execute Payment::payment", "label": "Latest\n927/927", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_EP_P\u003cbr\u003eLatest Participants: 927/927", "x": 1621.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::Execute Payment::purchase_order", "label": "Role_EP_P", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_EP_P\u003cbr\u003eActivity: Execute Payment\u003cbr\u003eObject Type: purchase_order\u003cbr\u003eParticipation: 1598/1598\u003cbr\u003eEarliest: 0/1598\u003cbr\u003eLatest: 1398/1598\u003cbr\u003eEvents per Object: 1..5\u003cbr\u003eObjects per Event: 1..4", "x": 1725.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::Execute Payment::purchase_order", "label": "Earliest\n0/1598", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_EP_P\u003cbr\u003eEarliest Participants: 0/1598", "x": 1679.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::Execute Payment::purchase_order", "label": "Latest\n1398/1598", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_EP_P\u003cbr\u003eLatest Participants: 1398/1598", "x": 1771.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::Execute Payment::resource", "label": "Role_EP_R", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_EP_R\u003cbr\u003eActivity: Execute Payment\u003cbr\u003eObject Type: resource\u003cbr\u003eParticipation: 1/6\u003cbr\u003eEarliest: 0/1\u003cbr\u003eLatest: 1/1\u003cbr\u003eEvents per Object: 0..1166\u003cbr\u003eObjects per Event: 1..1", "x": 1875.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::Execute Payment::resource", "label": "Earliest\n0/1", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_EP_R\u003cbr\u003eEarliest Participants: 0/1", "x": 1829.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::Execute Payment::resource", "label": "Latest\n1/1", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_EP_R\u003cbr\u003eLatest Participants: 1/1", "x": 1921.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::Perform Two-Way Match::goods_receipt", "label": "Role_PT_G", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_PT_G\u003cbr\u003eActivity: Perform Two-Way Match\u003cbr\u003eObject Type: goods_receipt\u003cbr\u003eParticipation: 1941/1941\u003cbr\u003eEarliest: 0/1941\u003cbr\u003eLatest: 0/1941\u003cbr\u003eEvents per Object: 1..1\u003cbr\u003eObjects per Event: 1..1", "x": 2025.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::Perform Two-Way Match::goods_receipt", "label": "Earliest\n0/1941", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_PT_G\u003cbr\u003eEarliest Participants: 0/1941", "x": 1979.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::Perform Two-Way Match::goods_receipt", "label": "Latest\n0/1941", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_PT_G\u003cbr\u003eLatest Participants: 0/1941", "x": 2071.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::Perform Two-Way Match::invoice_receipt", "label": "Role_PT_I", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_PT_I\u003cbr\u003eActivity: Perform Two-Way Match\u003cbr\u003eObject Type: invoice_receipt\u003cbr\u003eParticipation: 927/927\u003cbr\u003eEarliest: 0/927\u003cbr\u003eLatest: 0/927\u003cbr\u003eEvents per Object: 1..4\u003cbr\u003eObjects per Event: 1..1", "x": 2175.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::Perform Two-Way Match::invoice_receipt", "label": "Earliest\n0/927", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_PT_I\u003cbr\u003eEarliest Participants: 0/927", "x": 2129.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::Perform Two-Way Match::invoice_receipt", "label": "Latest\n0/927", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_PT_I\u003cbr\u003eLatest Participants: 0/927", "x": 2221.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::Perform Two-Way Match::resource", "label": "Role_PT_R", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_PT_R\u003cbr\u003eActivity: Perform Two-Way Match\u003cbr\u003eObject Type: resource\u003cbr\u003eParticipation: 1/6\u003cbr\u003eEarliest: 0/1\u003cbr\u003eLatest: 0/1\u003cbr\u003eEvents per Object: 0..1941\u003cbr\u003eObjects per Event: 1..1", "x": 2325.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::Perform Two-Way Match::resource", "label": "Earliest\n0/1", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_PT_R\u003cbr\u003eEarliest Participants: 0/1", "x": 2279.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::Perform Two-Way Match::resource", "label": "Latest\n0/1", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_PT_R\u003cbr\u003eLatest Participants: 0/1", "x": 2371.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "object", "id": "object::goods_receipt", "label": "Object\ngoods_receipt\n(Total=1941)", "margin": 14, "physics": true, "shadow": true, "shape": "box", "title": "Object Type: goods_receipt (Total Pop: 1941)", "x": -525.0, "y": -170}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "object", "id": "object::invoice_receipt", "label": "Object\ninvoice_receipt\n(Total=927)", "margin": 14, "physics": true, "shadow": true, "shape": "box", "title": "Object Type: invoice_receipt (Total Pop: 927)", "x": -375.0, "y": -170}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "object", "id": "object::material", "label": "Object\nmaterial\n(Total=1807)", "margin": 14, "physics": true, "shadow": true, "shape": "box", "title": "Object Type: material (Total Pop: 1807)", "x": -225.0, "y": -170}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "object", "id": "object::payment", "label": "Object\npayment\n(Total=927)", "margin": 14, "physics": true, "shadow": true, "shape": "box", "title": "Object Type: payment (Total Pop: 927)", "x": -75.0, "y": -170}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "object", "id": "object::purchase_order", "label": "Object\npurchase_order\n(Total=1598)", "margin": 14, "physics": true, "shadow": true, "shape": "box", "title": "Object Type: purchase_order (Total Pop: 1598)", "x": 75.0, "y": -170}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "object", "id": "object::purchase_requisition", "label": "Object\npurchase_requisition\n(Total=927)", "margin": 14, "physics": true, "shadow": true, "shape": "box", "title": "Object Type: purchase_requisition (Total Pop: 927)", "x": 225.0, "y": -170}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "object", "id": "object::quotation", "label": "Object\nquotation\n(Total=927)", "margin": 14, "physics": true, "shadow": true, "shape": "box", "title": "Object Type: quotation (Total Pop: 927)", "x": 375.0, "y": -170}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "object", "id": "object::resource", "label": "Object\nresource\n(Total=6)", "margin": 14, "physics": true, "shadow": true, "shape": "box", "title": "Object Type: resource (Total Pop: 6)", "x": 525.0, "y": -170}]);
+                  edges = new vis.DataSet([{"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::Approve Purchase Order", "hidden": true, "id": "edge::event_role::Approve Purchase Order::purchase_order", "label": "1..1", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: Approve Purchase Order\u003cbr\u003eRole: Approve Purchase Order/purchase_order\u003cbr\u003eObjects per Event: 1..1", "to": "role::Approve Purchase Order::purchase_order", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::Approve Purchase Order::purchase_order", "hidden": true, "id": "edge::role_object::Approve Purchase Order::purchase_order", "label": "1..1", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: purchase_order\u003cbr\u003eParticipation: 1598/1598\u003cbr\u003eEarliest: 0/1598\u003cbr\u003eLatest: 0/1598\u003cbr\u003eEvents per Object: 1..1", "to": "object::purchase_order", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Approve Purchase Order::purchase_order", "hidden": true, "id": "edge::role_subrole::earliest::Approve Purchase Order::purchase_order", "label": "0/1598", "length": 28, "title": "Earliest participants for role Approve Purchase Order/purchase_order: 0/1598", "to": "subrole::earliest::Approve Purchase Order::purchase_order", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Approve Purchase Order::purchase_order", "hidden": true, "id": "edge::role_subrole::latest::Approve Purchase Order::purchase_order", "label": "0/1598", "length": 28, "title": "Latest participants for role Approve Purchase Order/purchase_order: 0/1598", "to": "subrole::latest::Approve Purchase Order::purchase_order", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::Approve Purchase Order", "hidden": true, "id": "edge::event_role::Approve Purchase Order::quotation", "label": "1..1", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: Approve Purchase Order\u003cbr\u003eRole: Approve Purchase Order/quotation\u003cbr\u003eObjects per Event: 1..1", "to": "role::Approve Purchase Order::quotation", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::Approve Purchase Order::quotation", "hidden": true, "id": "edge::role_object::Approve Purchase Order::quotation", "label": "1..4", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: quotation\u003cbr\u003eParticipation: 927/927\u003cbr\u003eEarliest: 0/927\u003cbr\u003eLatest: 927/927\u003cbr\u003eEvents per Object: 1..4", "to": "object::quotation", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Approve Purchase Order::quotation", "hidden": true, "id": "edge::role_subrole::earliest::Approve Purchase Order::quotation", "label": "0/927", "length": 28, "title": "Earliest participants for role Approve Purchase Order/quotation: 0/927", "to": "subrole::earliest::Approve Purchase Order::quotation", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Approve Purchase Order::quotation", "hidden": true, "id": "edge::role_subrole::latest::Approve Purchase Order::quotation", "label": "927/927", "length": 28, "title": "Latest participants for role Approve Purchase Order/quotation: 927/927", "to": "subrole::latest::Approve Purchase Order::quotation", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::Approve Purchase Order", "hidden": true, "id": "edge::event_role::Approve Purchase Order::resource", "label": "1..1", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: Approve Purchase Order\u003cbr\u003eRole: Approve Purchase Order/resource\u003cbr\u003eObjects per Event: 1..1", "to": "role::Approve Purchase Order::resource", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::Approve Purchase Order::resource", "hidden": true, "id": "edge::role_object::Approve Purchase Order::resource", "label": "0..1598", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: resource\u003cbr\u003eParticipation: 1/6\u003cbr\u003eEarliest: 1/1\u003cbr\u003eLatest: 1/1\u003cbr\u003eEvents per Object: 0..1598", "to": "object::resource", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Approve Purchase Order::resource", "hidden": true, "id": "edge::role_subrole::earliest::Approve Purchase Order::resource", "label": "1/1", "length": 28, "title": "Earliest participants for role Approve Purchase Order/resource: 1/1", "to": "subrole::earliest::Approve Purchase Order::resource", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Approve Purchase Order::resource", "hidden": true, "id": "edge::role_subrole::latest::Approve Purchase Order::resource", "label": "1/1", "length": 28, "title": "Latest participants for role Approve Purchase Order/resource: 1/1", "to": "subrole::latest::Approve Purchase Order::resource", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::Approve Purchase Requisition", "hidden": true, "id": "edge::event_role::Approve Purchase Requisition::material", "label": "1..4", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: Approve Purchase Requisition\u003cbr\u003eRole: Approve Purchase Requisition/material\u003cbr\u003eObjects per Event: 1..4", "to": "role::Approve Purchase Requisition::material", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::Approve Purchase Requisition::material", "hidden": true, "id": "edge::role_object::Approve Purchase Requisition::material", "label": "0..1", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: material\u003cbr\u003eParticipation: 1499/1807\u003cbr\u003eEarliest: 0/1499\u003cbr\u003eLatest: 1499/1499\u003cbr\u003eEvents per Object: 0..1", "to": "object::material", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Approve Purchase Requisition::material", "hidden": true, "id": "edge::role_subrole::earliest::Approve Purchase Requisition::material", "label": "0/1499", "length": 28, "title": "Earliest participants for role Approve Purchase Requisition/material: 0/1499", "to": "subrole::earliest::Approve Purchase Requisition::material", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Approve Purchase Requisition::material", "hidden": true, "id": "edge::role_subrole::latest::Approve Purchase Requisition::material", "label": "1499/1499", "length": 28, "title": "Latest participants for role Approve Purchase Requisition/material: 1499/1499", "to": "subrole::latest::Approve Purchase Requisition::material", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::Approve Purchase Requisition", "hidden": true, "id": "edge::event_role::Approve Purchase Requisition::purchase_requisition", "label": "1..1", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: Approve Purchase Requisition\u003cbr\u003eRole: Approve Purchase Requisition/purchase_requisition\u003cbr\u003eObjects per Event: 1..1", "to": "role::Approve Purchase Requisition::purchase_requisition", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::Approve Purchase Requisition::purchase_requisition", "hidden": true, "id": "edge::role_object::Approve Purchase Requisition::purchase_requisition", "label": "0..1", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: purchase_requisition\u003cbr\u003eParticipation: 607/927\u003cbr\u003eEarliest: 0/607\u003cbr\u003eLatest: 0/607\u003cbr\u003eEvents per Object: 0..1", "to": "object::purchase_requisition", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Approve Purchase Requisition::purchase_requisition", "hidden": true, "id": "edge::role_subrole::earliest::Approve Purchase Requisition::purchase_requisition", "label": "0/607", "length": 28, "title": "Earliest participants for role Approve Purchase Requisition/purchase_requisition: 0/607", "to": "subrole::earliest::Approve Purchase Requisition::purchase_requisition", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Approve Purchase Requisition::purchase_requisition", "hidden": true, "id": "edge::role_subrole::latest::Approve Purchase Requisition::purchase_requisition", "label": "0/607", "length": 28, "title": "Latest participants for role Approve Purchase Requisition/purchase_requisition: 0/607", "to": "subrole::latest::Approve Purchase Requisition::purchase_requisition", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::Approve Purchase Requisition", "hidden": true, "id": "edge::event_role::Approve Purchase Requisition::resource", "label": "1..1", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: Approve Purchase Requisition\u003cbr\u003eRole: Approve Purchase Requisition/resource\u003cbr\u003eObjects per Event: 1..1", "to": "role::Approve Purchase Requisition::resource", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::Approve Purchase Requisition::resource", "hidden": true, "id": "edge::role_object::Approve Purchase Requisition::resource", "label": "0..607", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: resource\u003cbr\u003eParticipation: 1/6\u003cbr\u003eEarliest: 1/1\u003cbr\u003eLatest: 1/1\u003cbr\u003eEvents per Object: 0..607", "to": "object::resource", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Approve Purchase Requisition::resource", "hidden": true, "id": "edge::role_subrole::earliest::Approve Purchase Requisition::resource", "label": "1/1", "length": 28, "title": "Earliest participants for role Approve Purchase Requisition/resource: 1/1", "to": "subrole::earliest::Approve Purchase Requisition::resource", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Approve Purchase Requisition::resource", "hidden": true, "id": "edge::role_subrole::latest::Approve Purchase Requisition::resource", "label": "1/1", "length": 28, "title": "Latest participants for role Approve Purchase Requisition/resource: 1/1", "to": "subrole::latest::Approve Purchase Requisition::resource", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::Create Goods Receipt", "hidden": true, "id": "edge::event_role::Create Goods Receipt::goods_receipt", "label": "1..1", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: Create Goods Receipt\u003cbr\u003eRole: Create Goods Receipt/goods_receipt\u003cbr\u003eObjects per Event: 1..1", "to": "role::Create Goods Receipt::goods_receipt", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::Create Goods Receipt::goods_receipt", "hidden": true, "id": "edge::role_object::Create Goods Receipt::goods_receipt", "label": "1..4", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: goods_receipt\u003cbr\u003eParticipation: 1941/1941\u003cbr\u003eEarliest: 1941/1941\u003cbr\u003eLatest: 197/1941\u003cbr\u003eEvents per Object: 1..4", "to": "object::goods_receipt", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Create Goods Receipt::goods_receipt", "hidden": true, "id": "edge::role_subrole::earliest::Create Goods Receipt::goods_receipt", "label": "1941/1941", "length": 28, "title": "Earliest participants for role Create Goods Receipt/goods_receipt: 1941/1941", "to": "subrole::earliest::Create Goods Receipt::goods_receipt", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Create Goods Receipt::goods_receipt", "hidden": true, "id": "edge::role_subrole::latest::Create Goods Receipt::goods_receipt", "label": "197/1941", "length": 28, "title": "Latest participants for role Create Goods Receipt/goods_receipt: 197/1941", "to": "subrole::latest::Create Goods Receipt::goods_receipt", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::Create Goods Receipt", "hidden": true, "id": "edge::event_role::Create Goods Receipt::purchase_order", "label": "1..1", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: Create Goods Receipt\u003cbr\u003eRole: Create Goods Receipt/purchase_order\u003cbr\u003eObjects per Event: 1..1", "to": "role::Create Goods Receipt::purchase_order", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::Create Goods Receipt::purchase_order", "hidden": true, "id": "edge::role_object::Create Goods Receipt::purchase_order", "label": "1..4", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: purchase_order\u003cbr\u003eParticipation: 1598/1598\u003cbr\u003eEarliest: 0/1598\u003cbr\u003eLatest: 200/1598\u003cbr\u003eEvents per Object: 1..4", "to": "object::purchase_order", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Create Goods Receipt::purchase_order", "hidden": true, "id": "edge::role_subrole::earliest::Create Goods Receipt::purchase_order", "label": "0/1598", "length": 28, "title": "Earliest participants for role Create Goods Receipt/purchase_order: 0/1598", "to": "subrole::earliest::Create Goods Receipt::purchase_order", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Create Goods Receipt::purchase_order", "hidden": true, "id": "edge::role_subrole::latest::Create Goods Receipt::purchase_order", "label": "200/1598", "length": 28, "title": "Latest participants for role Create Goods Receipt/purchase_order: 200/1598", "to": "subrole::latest::Create Goods Receipt::purchase_order", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::Create Goods Receipt", "hidden": true, "id": "edge::event_role::Create Goods Receipt::resource", "label": "1..1", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: Create Goods Receipt\u003cbr\u003eRole: Create Goods Receipt/resource\u003cbr\u003eObjects per Event: 1..1", "to": "role::Create Goods Receipt::resource", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::Create Goods Receipt::resource", "hidden": true, "id": "edge::role_object::Create Goods Receipt::resource", "label": "0..4042", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: resource\u003cbr\u003eParticipation: 1/6\u003cbr\u003eEarliest: 1/1\u003cbr\u003eLatest: 1/1\u003cbr\u003eEvents per Object: 0..4042", "to": "object::resource", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Create Goods Receipt::resource", "hidden": true, "id": "edge::role_subrole::earliest::Create Goods Receipt::resource", "label": "1/1", "length": 28, "title": "Earliest participants for role Create Goods Receipt/resource: 1/1", "to": "subrole::earliest::Create Goods Receipt::resource", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Create Goods Receipt::resource", "hidden": true, "id": "edge::role_subrole::latest::Create Goods Receipt::resource", "label": "1/1", "length": 28, "title": "Latest participants for role Create Goods Receipt/resource: 1/1", "to": "subrole::latest::Create Goods Receipt::resource", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::Create Invoice Receipt", "hidden": true, "id": "edge::event_role::Create Invoice Receipt::goods_receipt", "label": "1..1", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: Create Invoice Receipt\u003cbr\u003eRole: Create Invoice Receipt/goods_receipt\u003cbr\u003eObjects per Event: 1..1", "to": "role::Create Invoice Receipt::goods_receipt", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::Create Invoice Receipt::goods_receipt", "hidden": true, "id": "edge::role_object::Create Invoice Receipt::goods_receipt", "label": "1..1", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: goods_receipt\u003cbr\u003eParticipation: 1941/1941\u003cbr\u003eEarliest: 0/1941\u003cbr\u003eLatest: 0/1941\u003cbr\u003eEvents per Object: 1..1", "to": "object::goods_receipt", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Create Invoice Receipt::goods_receipt", "hidden": true, "id": "edge::role_subrole::earliest::Create Invoice Receipt::goods_receipt", "label": "0/1941", "length": 28, "title": "Earliest participants for role Create Invoice Receipt/goods_receipt: 0/1941", "to": "subrole::earliest::Create Invoice Receipt::goods_receipt", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Create Invoice Receipt::goods_receipt", "hidden": true, "id": "edge::role_subrole::latest::Create Invoice Receipt::goods_receipt", "label": "0/1941", "length": 28, "title": "Latest participants for role Create Invoice Receipt/goods_receipt: 0/1941", "to": "subrole::latest::Create Invoice Receipt::goods_receipt", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::Create Invoice Receipt", "hidden": true, "id": "edge::event_role::Create Invoice Receipt::invoice_receipt", "label": "1..1", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: Create Invoice Receipt\u003cbr\u003eRole: Create Invoice Receipt/invoice_receipt\u003cbr\u003eObjects per Event: 1..1", "to": "role::Create Invoice Receipt::invoice_receipt", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::Create Invoice Receipt::invoice_receipt", "hidden": true, "id": "edge::role_object::Create Invoice Receipt::invoice_receipt", "label": "1..4", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: invoice_receipt\u003cbr\u003eParticipation: 927/927\u003cbr\u003eEarliest: 927/927\u003cbr\u003eLatest: 0/927\u003cbr\u003eEvents per Object: 1..4", "to": "object::invoice_receipt", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Create Invoice Receipt::invoice_receipt", "hidden": true, "id": "edge::role_subrole::earliest::Create Invoice Receipt::invoice_receipt", "label": "927/927", "length": 28, "title": "Earliest participants for role Create Invoice Receipt/invoice_receipt: 927/927", "to": "subrole::earliest::Create Invoice Receipt::invoice_receipt", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Create Invoice Receipt::invoice_receipt", "hidden": true, "id": "edge::role_subrole::latest::Create Invoice Receipt::invoice_receipt", "label": "0/927", "length": 28, "title": "Latest participants for role Create Invoice Receipt/invoice_receipt: 0/927", "to": "subrole::latest::Create Invoice Receipt::invoice_receipt", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::Create Invoice Receipt", "hidden": true, "id": "edge::event_role::Create Invoice Receipt::resource", "label": "1..1", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: Create Invoice Receipt\u003cbr\u003eRole: Create Invoice Receipt/resource\u003cbr\u003eObjects per Event: 1..1", "to": "role::Create Invoice Receipt::resource", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::Create Invoice Receipt::resource", "hidden": true, "id": "edge::role_object::Create Invoice Receipt::resource", "label": "0..1941", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: resource\u003cbr\u003eParticipation: 1/6\u003cbr\u003eEarliest: 1/1\u003cbr\u003eLatest: 0/1\u003cbr\u003eEvents per Object: 0..1941", "to": "object::resource", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Create Invoice Receipt::resource", "hidden": true, "id": "edge::role_subrole::earliest::Create Invoice Receipt::resource", "label": "1/1", "length": 28, "title": "Earliest participants for role Create Invoice Receipt/resource: 1/1", "to": "subrole::earliest::Create Invoice Receipt::resource", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Create Invoice Receipt::resource", "hidden": true, "id": "edge::role_subrole::latest::Create Invoice Receipt::resource", "label": "0/1", "length": 28, "title": "Latest participants for role Create Invoice Receipt/resource: 0/1", "to": "subrole::latest::Create Invoice Receipt::resource", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::Create Purchase Order", "hidden": true, "id": "edge::event_role::Create Purchase Order::purchase_order", "label": "1..1", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: Create Purchase Order\u003cbr\u003eRole: Create Purchase Order/purchase_order\u003cbr\u003eObjects per Event: 1..1", "to": "role::Create Purchase Order::purchase_order", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::Create Purchase Order::purchase_order", "hidden": true, "id": "edge::role_object::Create Purchase Order::purchase_order", "label": "1..1", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: purchase_order\u003cbr\u003eParticipation: 1598/1598\u003cbr\u003eEarliest: 1598/1598\u003cbr\u003eLatest: 0/1598\u003cbr\u003eEvents per Object: 1..1", "to": "object::purchase_order", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Create Purchase Order::purchase_order", "hidden": true, "id": "edge::role_subrole::earliest::Create Purchase Order::purchase_order", "label": "1598/1598", "length": 28, "title": "Earliest participants for role Create Purchase Order/purchase_order: 1598/1598", "to": "subrole::earliest::Create Purchase Order::purchase_order", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Create Purchase Order::purchase_order", "hidden": true, "id": "edge::role_subrole::latest::Create Purchase Order::purchase_order", "label": "0/1598", "length": 28, "title": "Latest participants for role Create Purchase Order/purchase_order: 0/1598", "to": "subrole::latest::Create Purchase Order::purchase_order", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::Create Purchase Order", "hidden": true, "id": "edge::event_role::Create Purchase Order::quotation", "label": "1..1", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: Create Purchase Order\u003cbr\u003eRole: Create Purchase Order/quotation\u003cbr\u003eObjects per Event: 1..1", "to": "role::Create Purchase Order::quotation", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::Create Purchase Order::quotation", "hidden": true, "id": "edge::role_object::Create Purchase Order::quotation", "label": "1..4", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: quotation\u003cbr\u003eParticipation: 927/927\u003cbr\u003eEarliest: 0/927\u003cbr\u003eLatest: 0/927\u003cbr\u003eEvents per Object: 1..4", "to": "object::quotation", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Create Purchase Order::quotation", "hidden": true, "id": "edge::role_subrole::earliest::Create Purchase Order::quotation", "label": "0/927", "length": 28, "title": "Earliest participants for role Create Purchase Order/quotation: 0/927", "to": "subrole::earliest::Create Purchase Order::quotation", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Create Purchase Order::quotation", "hidden": true, "id": "edge::role_subrole::latest::Create Purchase Order::quotation", "label": "0/927", "length": 28, "title": "Latest participants for role Create Purchase Order/quotation: 0/927", "to": "subrole::latest::Create Purchase Order::quotation", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::Create Purchase Order", "hidden": true, "id": "edge::event_role::Create Purchase Order::resource", "label": "1..1", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: Create Purchase Order\u003cbr\u003eRole: Create Purchase Order/resource\u003cbr\u003eObjects per Event: 1..1", "to": "role::Create Purchase Order::resource", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::Create Purchase Order::resource", "hidden": true, "id": "edge::role_object::Create Purchase Order::resource", "label": "0..1598", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: resource\u003cbr\u003eParticipation: 1/6\u003cbr\u003eEarliest: 0/1\u003cbr\u003eLatest: 1/1\u003cbr\u003eEvents per Object: 0..1598", "to": "object::resource", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Create Purchase Order::resource", "hidden": true, "id": "edge::role_subrole::earliest::Create Purchase Order::resource", "label": "0/1", "length": 28, "title": "Earliest participants for role Create Purchase Order/resource: 0/1", "to": "subrole::earliest::Create Purchase Order::resource", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Create Purchase Order::resource", "hidden": true, "id": "edge::role_subrole::latest::Create Purchase Order::resource", "label": "1/1", "length": 28, "title": "Latest participants for role Create Purchase Order/resource: 1/1", "to": "subrole::latest::Create Purchase Order::resource", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::Create Purchase Requisition", "hidden": true, "id": "edge::event_role::Create Purchase Requisition::material", "label": "1..4", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: Create Purchase Requisition\u003cbr\u003eRole: Create Purchase Requisition/material\u003cbr\u003eObjects per Event: 1..4", "to": "role::Create Purchase Requisition::material", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::Create Purchase Requisition::material", "hidden": true, "id": "edge::role_object::Create Purchase Requisition::material", "label": "1..1", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: material\u003cbr\u003eParticipation: 1807/1807\u003cbr\u003eEarliest: 1807/1807\u003cbr\u003eLatest: 0/1807\u003cbr\u003eEvents per Object: 1..1", "to": "object::material", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Create Purchase Requisition::material", "hidden": true, "id": "edge::role_subrole::earliest::Create Purchase Requisition::material", "label": "1807/1807", "length": 28, "title": "Earliest participants for role Create Purchase Requisition/material: 1807/1807", "to": "subrole::earliest::Create Purchase Requisition::material", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Create Purchase Requisition::material", "hidden": true, "id": "edge::role_subrole::latest::Create Purchase Requisition::material", "label": "0/1807", "length": 28, "title": "Latest participants for role Create Purchase Requisition/material: 0/1807", "to": "subrole::latest::Create Purchase Requisition::material", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::Create Purchase Requisition", "hidden": true, "id": "edge::event_role::Create Purchase Requisition::purchase_requisition", "label": "1..1", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: Create Purchase Requisition\u003cbr\u003eRole: Create Purchase Requisition/purchase_requisition\u003cbr\u003eObjects per Event: 1..1", "to": "role::Create Purchase Requisition::purchase_requisition", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::Create Purchase Requisition::purchase_requisition", "hidden": true, "id": "edge::role_object::Create Purchase Requisition::purchase_requisition", "label": "0..1", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: purchase_requisition\u003cbr\u003eParticipation: 729/927\u003cbr\u003eEarliest: 729/729\u003cbr\u003eLatest: 0/729\u003cbr\u003eEvents per Object: 0..1", "to": "object::purchase_requisition", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Create Purchase Requisition::purchase_requisition", "hidden": true, "id": "edge::role_subrole::earliest::Create Purchase Requisition::purchase_requisition", "label": "729/729", "length": 28, "title": "Earliest participants for role Create Purchase Requisition/purchase_requisition: 729/729", "to": "subrole::earliest::Create Purchase Requisition::purchase_requisition", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Create Purchase Requisition::purchase_requisition", "hidden": true, "id": "edge::role_subrole::latest::Create Purchase Requisition::purchase_requisition", "label": "0/729", "length": 28, "title": "Latest participants for role Create Purchase Requisition/purchase_requisition: 0/729", "to": "subrole::latest::Create Purchase Requisition::purchase_requisition", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::Create Purchase Requisition", "hidden": true, "id": "edge::event_role::Create Purchase Requisition::resource", "label": "1..1", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: Create Purchase Requisition\u003cbr\u003eRole: Create Purchase Requisition/resource\u003cbr\u003eObjects per Event: 1..1", "to": "role::Create Purchase Requisition::resource", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::Create Purchase Requisition::resource", "hidden": true, "id": "edge::role_object::Create Purchase Requisition::resource", "label": "0..729", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: resource\u003cbr\u003eParticipation: 1/6\u003cbr\u003eEarliest: 1/1\u003cbr\u003eLatest: 1/1\u003cbr\u003eEvents per Object: 0..729", "to": "object::resource", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Create Purchase Requisition::resource", "hidden": true, "id": "edge::role_subrole::earliest::Create Purchase Requisition::resource", "label": "1/1", "length": 28, "title": "Earliest participants for role Create Purchase Requisition/resource: 1/1", "to": "subrole::earliest::Create Purchase Requisition::resource", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Create Purchase Requisition::resource", "hidden": true, "id": "edge::role_subrole::latest::Create Purchase Requisition::resource", "label": "1/1", "length": 28, "title": "Latest participants for role Create Purchase Requisition/resource: 1/1", "to": "subrole::latest::Create Purchase Requisition::resource", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::Create Request for Quotation", "hidden": true, "id": "edge::event_role::Create Request for Quotation::purchase_requisition", "label": "1..1", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: Create Request for Quotation\u003cbr\u003eRole: Create Request for Quotation/purchase_requisition\u003cbr\u003eObjects per Event: 1..1", "to": "role::Create Request for Quotation::purchase_requisition", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::Create Request for Quotation::purchase_requisition", "hidden": true, "id": "edge::role_object::Create Request for Quotation::purchase_requisition", "label": "1..1", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: purchase_requisition\u003cbr\u003eParticipation: 927/927\u003cbr\u003eEarliest: 198/927\u003cbr\u003eLatest: 927/927\u003cbr\u003eEvents per Object: 1..1", "to": "object::purchase_requisition", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Create Request for Quotation::purchase_requisition", "hidden": true, "id": "edge::role_subrole::earliest::Create Request for Quotation::purchase_requisition", "label": "198/927", "length": 28, "title": "Earliest participants for role Create Request for Quotation/purchase_requisition: 198/927", "to": "subrole::earliest::Create Request for Quotation::purchase_requisition", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Create Request for Quotation::purchase_requisition", "hidden": true, "id": "edge::role_subrole::latest::Create Request for Quotation::purchase_requisition", "label": "927/927", "length": 28, "title": "Latest participants for role Create Request for Quotation/purchase_requisition: 927/927", "to": "subrole::latest::Create Request for Quotation::purchase_requisition", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::Create Request for Quotation", "hidden": true, "id": "edge::event_role::Create Request for Quotation::quotation", "label": "1..1", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: Create Request for Quotation\u003cbr\u003eRole: Create Request for Quotation/quotation\u003cbr\u003eObjects per Event: 1..1", "to": "role::Create Request for Quotation::quotation", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::Create Request for Quotation::quotation", "hidden": true, "id": "edge::role_object::Create Request for Quotation::quotation", "label": "1..1", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: quotation\u003cbr\u003eParticipation: 927/927\u003cbr\u003eEarliest: 927/927\u003cbr\u003eLatest: 0/927\u003cbr\u003eEvents per Object: 1..1", "to": "object::quotation", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Create Request for Quotation::quotation", "hidden": true, "id": "edge::role_subrole::earliest::Create Request for Quotation::quotation", "label": "927/927", "length": 28, "title": "Earliest participants for role Create Request for Quotation/quotation: 927/927", "to": "subrole::earliest::Create Request for Quotation::quotation", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Create Request for Quotation::quotation", "hidden": true, "id": "edge::role_subrole::latest::Create Request for Quotation::quotation", "label": "0/927", "length": 28, "title": "Latest participants for role Create Request for Quotation/quotation: 0/927", "to": "subrole::latest::Create Request for Quotation::quotation", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::Create Request for Quotation", "hidden": true, "id": "edge::event_role::Create Request for Quotation::resource", "label": "1..1", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: Create Request for Quotation\u003cbr\u003eRole: Create Request for Quotation/resource\u003cbr\u003eObjects per Event: 1..1", "to": "role::Create Request for Quotation::resource", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::Create Request for Quotation::resource", "hidden": true, "id": "edge::role_object::Create Request for Quotation::resource", "label": "0..927", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: resource\u003cbr\u003eParticipation: 1/6\u003cbr\u003eEarliest: 1/1\u003cbr\u003eLatest: 0/1\u003cbr\u003eEvents per Object: 0..927", "to": "object::resource", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Create Request for Quotation::resource", "hidden": true, "id": "edge::role_subrole::earliest::Create Request for Quotation::resource", "label": "1/1", "length": 28, "title": "Earliest participants for role Create Request for Quotation/resource: 1/1", "to": "subrole::earliest::Create Request for Quotation::resource", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Create Request for Quotation::resource", "hidden": true, "id": "edge::role_subrole::latest::Create Request for Quotation::resource", "label": "0/1", "length": 28, "title": "Latest participants for role Create Request for Quotation/resource: 0/1", "to": "subrole::latest::Create Request for Quotation::resource", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::Delegate Purchase Requisition Approval", "hidden": true, "id": "edge::event_role::Delegate Purchase Requisition Approval::material", "label": "1..4", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: Delegate Purchase Requisition Approval\u003cbr\u003eRole: Delegate Purchase Requisition Approval/material\u003cbr\u003eObjects per Event: 1..4", "to": "role::Delegate Purchase Requisition Approval::material", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::Delegate Purchase Requisition Approval::material", "hidden": true, "id": "edge::role_object::Delegate Purchase Requisition Approval::material", "label": "0..1", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: material\u003cbr\u003eParticipation: 308/1807\u003cbr\u003eEarliest: 0/308\u003cbr\u003eLatest: 308/308\u003cbr\u003eEvents per Object: 0..1", "to": "object::material", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Delegate Purchase Requisition Approval::material", "hidden": true, "id": "edge::role_subrole::earliest::Delegate Purchase Requisition Approval::material", "label": "0/308", "length": 28, "title": "Earliest participants for role Delegate Purchase Requisition Approval/material: 0/308", "to": "subrole::earliest::Delegate Purchase Requisition Approval::material", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Delegate Purchase Requisition Approval::material", "hidden": true, "id": "edge::role_subrole::latest::Delegate Purchase Requisition Approval::material", "label": "308/308", "length": 28, "title": "Latest participants for role Delegate Purchase Requisition Approval/material: 308/308", "to": "subrole::latest::Delegate Purchase Requisition Approval::material", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::Delegate Purchase Requisition Approval", "hidden": true, "id": "edge::event_role::Delegate Purchase Requisition Approval::purchase_requisition", "label": "1..1", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: Delegate Purchase Requisition Approval\u003cbr\u003eRole: Delegate Purchase Requisition Approval/purchase_requisition\u003cbr\u003eObjects per Event: 1..1", "to": "role::Delegate Purchase Requisition Approval::purchase_requisition", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::Delegate Purchase Requisition Approval::purchase_requisition", "hidden": true, "id": "edge::role_object::Delegate Purchase Requisition Approval::purchase_requisition", "label": "0..1", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: purchase_requisition\u003cbr\u003eParticipation: 122/927\u003cbr\u003eEarliest: 0/122\u003cbr\u003eLatest: 0/122\u003cbr\u003eEvents per Object: 0..1", "to": "object::purchase_requisition", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Delegate Purchase Requisition Approval::purchase_requisition", "hidden": true, "id": "edge::role_subrole::earliest::Delegate Purchase Requisition Approval::purchase_requisition", "label": "0/122", "length": 28, "title": "Earliest participants for role Delegate Purchase Requisition Approval/purchase_requisition: 0/122", "to": "subrole::earliest::Delegate Purchase Requisition Approval::purchase_requisition", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Delegate Purchase Requisition Approval::purchase_requisition", "hidden": true, "id": "edge::role_subrole::latest::Delegate Purchase Requisition Approval::purchase_requisition", "label": "0/122", "length": 28, "title": "Latest participants for role Delegate Purchase Requisition Approval/purchase_requisition: 0/122", "to": "subrole::latest::Delegate Purchase Requisition Approval::purchase_requisition", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::Delegate Purchase Requisition Approval", "hidden": true, "id": "edge::event_role::Delegate Purchase Requisition Approval::resource", "label": "1..1", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: Delegate Purchase Requisition Approval\u003cbr\u003eRole: Delegate Purchase Requisition Approval/resource\u003cbr\u003eObjects per Event: 1..1", "to": "role::Delegate Purchase Requisition Approval::resource", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::Delegate Purchase Requisition Approval::resource", "hidden": true, "id": "edge::role_object::Delegate Purchase Requisition Approval::resource", "label": "0..122", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: resource\u003cbr\u003eParticipation: 1/6\u003cbr\u003eEarliest: 0/1\u003cbr\u003eLatest: 0/1\u003cbr\u003eEvents per Object: 0..122", "to": "object::resource", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Delegate Purchase Requisition Approval::resource", "hidden": true, "id": "edge::role_subrole::earliest::Delegate Purchase Requisition Approval::resource", "label": "0/1", "length": 28, "title": "Earliest participants for role Delegate Purchase Requisition Approval/resource: 0/1", "to": "subrole::earliest::Delegate Purchase Requisition Approval::resource", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Delegate Purchase Requisition Approval::resource", "hidden": true, "id": "edge::role_subrole::latest::Delegate Purchase Requisition Approval::resource", "label": "0/1", "length": 28, "title": "Latest participants for role Delegate Purchase Requisition Approval/resource: 0/1", "to": "subrole::latest::Delegate Purchase Requisition Approval::resource", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::Execute Payment", "hidden": true, "id": "edge::event_role::Execute Payment::goods_receipt", "label": "1..4", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: Execute Payment\u003cbr\u003eRole: Execute Payment/goods_receipt\u003cbr\u003eObjects per Event: 1..4", "to": "role::Execute Payment::goods_receipt", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::Execute Payment::goods_receipt", "hidden": true, "id": "edge::role_object::Execute Payment::goods_receipt", "label": "1..5", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: goods_receipt\u003cbr\u003eParticipation: 1941/1941\u003cbr\u003eEarliest: 0/1941\u003cbr\u003eLatest: 1744/1941\u003cbr\u003eEvents per Object: 1..5", "to": "object::goods_receipt", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Execute Payment::goods_receipt", "hidden": true, "id": "edge::role_subrole::earliest::Execute Payment::goods_receipt", "label": "0/1941", "length": 28, "title": "Earliest participants for role Execute Payment/goods_receipt: 0/1941", "to": "subrole::earliest::Execute Payment::goods_receipt", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Execute Payment::goods_receipt", "hidden": true, "id": "edge::role_subrole::latest::Execute Payment::goods_receipt", "label": "1744/1941", "length": 28, "title": "Latest participants for role Execute Payment/goods_receipt: 1744/1941", "to": "subrole::latest::Execute Payment::goods_receipt", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::Execute Payment", "hidden": true, "id": "edge::event_role::Execute Payment::invoice_receipt", "label": "1..1", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: Execute Payment\u003cbr\u003eRole: Execute Payment/invoice_receipt\u003cbr\u003eObjects per Event: 1..1", "to": "role::Execute Payment::invoice_receipt", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::Execute Payment::invoice_receipt", "hidden": true, "id": "edge::role_object::Execute Payment::invoice_receipt", "label": "1..5", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: invoice_receipt\u003cbr\u003eParticipation: 927/927\u003cbr\u003eEarliest: 0/927\u003cbr\u003eLatest: 927/927\u003cbr\u003eEvents per Object: 1..5", "to": "object::invoice_receipt", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Execute Payment::invoice_receipt", "hidden": true, "id": "edge::role_subrole::earliest::Execute Payment::invoice_receipt", "label": "0/927", "length": 28, "title": "Earliest participants for role Execute Payment/invoice_receipt: 0/927", "to": "subrole::earliest::Execute Payment::invoice_receipt", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Execute Payment::invoice_receipt", "hidden": true, "id": "edge::role_subrole::latest::Execute Payment::invoice_receipt", "label": "927/927", "length": 28, "title": "Latest participants for role Execute Payment/invoice_receipt: 927/927", "to": "subrole::latest::Execute Payment::invoice_receipt", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::Execute Payment", "hidden": true, "id": "edge::event_role::Execute Payment::payment", "label": "1..1", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: Execute Payment\u003cbr\u003eRole: Execute Payment/payment\u003cbr\u003eObjects per Event: 1..1", "to": "role::Execute Payment::payment", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::Execute Payment::payment", "hidden": true, "id": "edge::role_object::Execute Payment::payment", "label": "1..5", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: payment\u003cbr\u003eParticipation: 927/927\u003cbr\u003eEarliest: 927/927\u003cbr\u003eLatest: 927/927\u003cbr\u003eEvents per Object: 1..5", "to": "object::payment", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Execute Payment::payment", "hidden": true, "id": "edge::role_subrole::earliest::Execute Payment::payment", "label": "927/927", "length": 28, "title": "Earliest participants for role Execute Payment/payment: 927/927", "to": "subrole::earliest::Execute Payment::payment", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Execute Payment::payment", "hidden": true, "id": "edge::role_subrole::latest::Execute Payment::payment", "label": "927/927", "length": 28, "title": "Latest participants for role Execute Payment/payment: 927/927", "to": "subrole::latest::Execute Payment::payment", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::Execute Payment", "hidden": true, "id": "edge::event_role::Execute Payment::purchase_order", "label": "1..4", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: Execute Payment\u003cbr\u003eRole: Execute Payment/purchase_order\u003cbr\u003eObjects per Event: 1..4", "to": "role::Execute Payment::purchase_order", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::Execute Payment::purchase_order", "hidden": true, "id": "edge::role_object::Execute Payment::purchase_order", "label": "1..5", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: purchase_order\u003cbr\u003eParticipation: 1598/1598\u003cbr\u003eEarliest: 0/1598\u003cbr\u003eLatest: 1398/1598\u003cbr\u003eEvents per Object: 1..5", "to": "object::purchase_order", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Execute Payment::purchase_order", "hidden": true, "id": "edge::role_subrole::earliest::Execute Payment::purchase_order", "label": "0/1598", "length": 28, "title": "Earliest participants for role Execute Payment/purchase_order: 0/1598", "to": "subrole::earliest::Execute Payment::purchase_order", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Execute Payment::purchase_order", "hidden": true, "id": "edge::role_subrole::latest::Execute Payment::purchase_order", "label": "1398/1598", "length": 28, "title": "Latest participants for role Execute Payment/purchase_order: 1398/1598", "to": "subrole::latest::Execute Payment::purchase_order", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::Execute Payment", "hidden": true, "id": "edge::event_role::Execute Payment::resource", "label": "1..1", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: Execute Payment\u003cbr\u003eRole: Execute Payment/resource\u003cbr\u003eObjects per Event: 1..1", "to": "role::Execute Payment::resource", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::Execute Payment::resource", "hidden": true, "id": "edge::role_object::Execute Payment::resource", "label": "0..1166", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: resource\u003cbr\u003eParticipation: 1/6\u003cbr\u003eEarliest: 0/1\u003cbr\u003eLatest: 1/1\u003cbr\u003eEvents per Object: 0..1166", "to": "object::resource", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Execute Payment::resource", "hidden": true, "id": "edge::role_subrole::earliest::Execute Payment::resource", "label": "0/1", "length": 28, "title": "Earliest participants for role Execute Payment/resource: 0/1", "to": "subrole::earliest::Execute Payment::resource", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Execute Payment::resource", "hidden": true, "id": "edge::role_subrole::latest::Execute Payment::resource", "label": "1/1", "length": 28, "title": "Latest participants for role Execute Payment/resource: 1/1", "to": "subrole::latest::Execute Payment::resource", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::Perform Two-Way Match", "hidden": true, "id": "edge::event_role::Perform Two-Way Match::goods_receipt", "label": "1..1", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: Perform Two-Way Match\u003cbr\u003eRole: Perform Two-Way Match/goods_receipt\u003cbr\u003eObjects per Event: 1..1", "to": "role::Perform Two-Way Match::goods_receipt", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::Perform Two-Way Match::goods_receipt", "hidden": true, "id": "edge::role_object::Perform Two-Way Match::goods_receipt", "label": "1..1", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: goods_receipt\u003cbr\u003eParticipation: 1941/1941\u003cbr\u003eEarliest: 0/1941\u003cbr\u003eLatest: 0/1941\u003cbr\u003eEvents per Object: 1..1", "to": "object::goods_receipt", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Perform Two-Way Match::goods_receipt", "hidden": true, "id": "edge::role_subrole::earliest::Perform Two-Way Match::goods_receipt", "label": "0/1941", "length": 28, "title": "Earliest participants for role Perform Two-Way Match/goods_receipt: 0/1941", "to": "subrole::earliest::Perform Two-Way Match::goods_receipt", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Perform Two-Way Match::goods_receipt", "hidden": true, "id": "edge::role_subrole::latest::Perform Two-Way Match::goods_receipt", "label": "0/1941", "length": 28, "title": "Latest participants for role Perform Two-Way Match/goods_receipt: 0/1941", "to": "subrole::latest::Perform Two-Way Match::goods_receipt", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::Perform Two-Way Match", "hidden": true, "id": "edge::event_role::Perform Two-Way Match::invoice_receipt", "label": "1..1", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: Perform Two-Way Match\u003cbr\u003eRole: Perform Two-Way Match/invoice_receipt\u003cbr\u003eObjects per Event: 1..1", "to": "role::Perform Two-Way Match::invoice_receipt", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::Perform Two-Way Match::invoice_receipt", "hidden": true, "id": "edge::role_object::Perform Two-Way Match::invoice_receipt", "label": "1..4", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: invoice_receipt\u003cbr\u003eParticipation: 927/927\u003cbr\u003eEarliest: 0/927\u003cbr\u003eLatest: 0/927\u003cbr\u003eEvents per Object: 1..4", "to": "object::invoice_receipt", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Perform Two-Way Match::invoice_receipt", "hidden": true, "id": "edge::role_subrole::earliest::Perform Two-Way Match::invoice_receipt", "label": "0/927", "length": 28, "title": "Earliest participants for role Perform Two-Way Match/invoice_receipt: 0/927", "to": "subrole::earliest::Perform Two-Way Match::invoice_receipt", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Perform Two-Way Match::invoice_receipt", "hidden": true, "id": "edge::role_subrole::latest::Perform Two-Way Match::invoice_receipt", "label": "0/927", "length": 28, "title": "Latest participants for role Perform Two-Way Match/invoice_receipt: 0/927", "to": "subrole::latest::Perform Two-Way Match::invoice_receipt", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::Perform Two-Way Match", "hidden": true, "id": "edge::event_role::Perform Two-Way Match::resource", "label": "1..1", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: Perform Two-Way Match\u003cbr\u003eRole: Perform Two-Way Match/resource\u003cbr\u003eObjects per Event: 1..1", "to": "role::Perform Two-Way Match::resource", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::Perform Two-Way Match::resource", "hidden": true, "id": "edge::role_object::Perform Two-Way Match::resource", "label": "0..1941", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: resource\u003cbr\u003eParticipation: 1/6\u003cbr\u003eEarliest: 0/1\u003cbr\u003eLatest: 0/1\u003cbr\u003eEvents per Object: 0..1941", "to": "object::resource", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Perform Two-Way Match::resource", "hidden": true, "id": "edge::role_subrole::earliest::Perform Two-Way Match::resource", "label": "0/1", "length": 28, "title": "Earliest participants for role Perform Two-Way Match/resource: 0/1", "to": "subrole::earliest::Perform Two-Way Match::resource", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::Perform Two-Way Match::resource", "hidden": true, "id": "edge::role_subrole::latest::Perform Two-Way Match::resource", "label": "0/1", "length": 28, "title": "Latest participants for role Perform Two-Way Match/resource: 0/1", "to": "subrole::latest::Perform Two-Way Match::resource", "width": 1.3}]);
+
+                  nodeColors = {};
+                  allNodes = nodes.get({ returnType: "Object" });
+                  for (nodeId in allNodes) {
+                    nodeColors[nodeId] = allNodes[nodeId].color;
+                  }
+                  allEdges = edges.get({ returnType: "Object" });
+                  // adding nodes and edges to the graph
+                  data = {nodes: nodes, edges: edges};
+
+                  var options = {"layout": {"improvedLayout": true}, "physics": {"enabled": false, "solver": "barnesHut", "barnesHut": {"gravitationalConstant": -5200, "centralGravity": 0.26, "springLength": 95, "springConstant": 0.07, "damping": 0.84, "avoidOverlap": 0.65}, "maxVelocity": 4, "minVelocity": 0.45, "stabilization": {"enabled": true, "iterations": 240, "updateInterval": 25, "fit": true}}, "interaction": {"dragNodes": true, "dragView": true, "zoomView": true}, "edges": {"arrows": {"to": {"enabled": false}, "from": {"enabled": false}}, "smooth": {"enabled": false}}};
+
+                  
+
+
+                  
+
+                  network = new vis.Network(container, data, options);
+
+                  
+
+                  
+
+                  
+
+
+                  
+
+                  return network;
+
+              }
+              drawGraph();
+        </script>
+    
+        <style>#event-object-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 460px;
+    height: 100vh;
+    background: #ffffff;
+    border-right: 1px solid #ddd;
+    box-shadow: 2px 0 12px rgba(0, 0, 0, 0.08);
+    z-index: 99999;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.25s ease-in-out;
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+#event-object-sidebar.collapsed {
+    transform: translateX(-100%);
+}
+
+#event-object-toggle {
+    position: absolute;
+    right: -40px;
+    top: 14px;
+    width: 40px;
+    height: 40px;
+    background: #ffffff;
+    border: 1px solid #ddd;
+    border-left: none;
+    border-radius: 0 8px 8px 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: #5f6368;
+    font-size: 18px;
+}
+
+#event-object-sidebar-header {
+    padding: 14px 16px;
+    border-bottom: 1px solid #eee;
+    background: #f8f9fa;
+    font-weight: 600;
+    color: #202124;
+}
+
+#event-object-summary {
+    padding: 10px 16px;
+    border-bottom: 1px solid #f1f3f4;
+    font-size: 12px;
+    color: #5f6368;
+}
+
+#event-object-filters {
+    padding: 10px 16px;
+    border-bottom: 1px solid #f1f3f4;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.event-object-filter-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.event-object-filter-field label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+    color: #5f6368;
+    text-transform: uppercase;
+}
+
+.event-object-filter-list {
+    border: 1px solid #dadce0;
+    border-radius: 6px;
+    background: #fff;
+    color: #3c4043;
+    font-size: 12px;
+    padding: 6px 8px;
+    min-height: 76px;
+    max-height: 140px;
+    overflow-y: auto;
+}
+
+.event-object-filter-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 4px;
+    color: #3c4043;
+    font-size: 12px;
+}
+
+.event-object-filter-item input[type="checkbox"] {
+    margin: 0;
+}
+
+.event-object-filter-item:last-child {
+    margin-bottom: 0;
+}
+
+.event-object-filter-field select:focus {
+    border-color: #1a73e8;
+}
+
+#event-object-clear-filters {
+    align-self: flex-start;
+    border: 1px solid #dadce0;
+    border-radius: 6px;
+    background: #fff;
+    color: #3c4043;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 10px;
+    cursor: pointer;
+}
+
+#event-object-clear-filters:hover {
+    background: #f8f9fa;
+}
+
+#event-object-clear-filters:focus {
+    outline: none;
+    border-color: #1a73e8;
+}
+
+#event-object-details-title {
+    padding: 10px 16px;
+    border-bottom: 1px solid #f1f3f4;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #5f6368;
+}
+
+#event-object-details {
+    flex: 1;
+    overflow-y: auto;
+}
+
+#event-object-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+}
+
+#event-object-table thead th {
+    position: sticky;
+    top: 0;
+    background: #fff;
+    z-index: 2;
+    text-align: left;
+    color: #5f6368;
+    border-bottom: 2px solid #f1f3f4;
+    padding: 8px 10px;
+    font-weight: 600;
+}
+
+#event-object-table td {
+    border-bottom: 1px solid #f1f3f4;
+    padding: 8px 10px;
+    color: #3c4043;
+    vertical-align: top;
+}
+
+#event-object-table tr:hover {
+    background: #f8f9fa;
+}
+
+#event-object-table tr.event-object-role-row {
+    cursor: pointer;
+}
+
+.evt-badge {
+    font-weight: 600;
+    color: #b06000;
+}
+
+.obj-badge {
+    font-weight: 600;
+    color: #1a73e8;
+}
+
+.role-badge {
+    font-weight: 600;
+    color: #188038;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.stat-line {
+    display: block;
+    color: #70757a;
+    font-size: 10px;
+    margin-top: 2px;
+}
+
+#event-object-empty {
+    padding: 18px;
+    color: #70757a;
+    font-size: 12px;
+    text-align: center;
+}
+</style>
+        <div id="event-object-sidebar">
+    <div id="event-object-toggle" title="Toggle Sidebar">◀</div>
+    <div id="event-object-sidebar-header">OCEL Role Explorer</div>
+    <div id="event-object-filters">
+        <div class="event-object-filter-field">
+            <label for="event-object-activity-filter">Activity</label>
+            <div id="event-object-activity-filter-list" class="event-object-filter-list"></div>
+        </div>
+        <div class="event-object-filter-field">
+            <label for="event-object-object-filter">Object Type</label>
+            <div id="event-object-object-filter-list" class="event-object-filter-list"></div>
+        </div>
+        <button id="event-object-clear-filters" type="button">Clear Filters</button>
+    </div>
+    <div id="event-object-summary">All nodes in the graph are collapsed by default. Select activities and object types to filter the view.</div>
+    <div id="event-object-details-title">Selected Details</div>
+    <div id="event-object-details">
+        <table id="event-object-table">
+            <thead>
+                <tr>
+                    <th style="width: 24%;">Role</th>
+                    <th style="width: 20%;">Activity</th>
+                    <th style="width: 20%;">Object Type</th>
+                    <th style="width: 36%;">Population Stats</th>
+                </tr>
+            </thead>
+            <tbody id="event-object-table-body"></tbody>
+        </table>
+        <div id="event-object-empty">Select an element in the graph to view details.</div>
+    </div>
+</div>
+
+        <script>
+            var eventObjectData = [{"activity":"Approve Purchase Order","otype":"purchase_order","part_pop":1598,"total_pop":1598,"earliest_pop":0,"latest_pop":0,"object_role_min_card":1,"object_role_max_card":1,"event_role_min_card":1,"event_role_max_card":1,"min_card":1,"max_card":1},{"activity":"Approve Purchase Order","otype":"quotation","part_pop":927,"total_pop":927,"earliest_pop":0,"latest_pop":927,"object_role_min_card":1,"object_role_max_card":4,"event_role_min_card":1,"event_role_max_card":1,"min_card":1,"max_card":4},{"activity":"Approve Purchase Order","otype":"resource","part_pop":1,"total_pop":6,"earliest_pop":1,"latest_pop":1,"object_role_min_card":0,"object_role_max_card":1598,"event_role_min_card":1,"event_role_max_card":1,"min_card":0,"max_card":1598},{"activity":"Approve Purchase Requisition","otype":"material","part_pop":1499,"total_pop":1807,"earliest_pop":0,"latest_pop":1499,"object_role_min_card":0,"object_role_max_card":1,"event_role_min_card":1,"event_role_max_card":4,"min_card":0,"max_card":1},{"activity":"Approve Purchase Requisition","otype":"purchase_requisition","part_pop":607,"total_pop":927,"earliest_pop":0,"latest_pop":0,"object_role_min_card":0,"object_role_max_card":1,"event_role_min_card":1,"event_role_max_card":1,"min_card":0,"max_card":1},{"activity":"Approve Purchase Requisition","otype":"resource","part_pop":1,"total_pop":6,"earliest_pop":1,"latest_pop":1,"object_role_min_card":0,"object_role_max_card":607,"event_role_min_card":1,"event_role_max_card":1,"min_card":0,"max_card":607},{"activity":"Create Goods Receipt","otype":"goods_receipt","part_pop":1941,"total_pop":1941,"earliest_pop":1941,"latest_pop":197,"object_role_min_card":1,"object_role_max_card":4,"event_role_min_card":1,"event_role_max_card":1,"min_card":1,"max_card":4},{"activity":"Create Goods Receipt","otype":"purchase_order","part_pop":1598,"total_pop":1598,"earliest_pop":0,"latest_pop":200,"object_role_min_card":1,"object_role_max_card":4,"event_role_min_card":1,"event_role_max_card":1,"min_card":1,"max_card":4},{"activity":"Create Goods Receipt","otype":"resource","part_pop":1,"total_pop":6,"earliest_pop":1,"latest_pop":1,"object_role_min_card":0,"object_role_max_card":4042,"event_role_min_card":1,"event_role_max_card":1,"min_card":0,"max_card":4042},{"activity":"Create Invoice Receipt","otype":"goods_receipt","part_pop":1941,"total_pop":1941,"earliest_pop":0,"latest_pop":0,"object_role_min_card":1,"object_role_max_card":1,"event_role_min_card":1,"event_role_max_card":1,"min_card":1,"max_card":1},{"activity":"Create Invoice Receipt","otype":"invoice_receipt","part_pop":927,"total_pop":927,"earliest_pop":927,"latest_pop":0,"object_role_min_card":1,"object_role_max_card":4,"event_role_min_card":1,"event_role_max_card":1,"min_card":1,"max_card":4},{"activity":"Create Invoice Receipt","otype":"resource","part_pop":1,"total_pop":6,"earliest_pop":1,"latest_pop":0,"object_role_min_card":0,"object_role_max_card":1941,"event_role_min_card":1,"event_role_max_card":1,"min_card":0,"max_card":1941},{"activity":"Create Purchase Order","otype":"purchase_order","part_pop":1598,"total_pop":1598,"earliest_pop":1598,"latest_pop":0,"object_role_min_card":1,"object_role_max_card":1,"event_role_min_card":1,"event_role_max_card":1,"min_card":1,"max_card":1},{"activity":"Create Purchase Order","otype":"quotation","part_pop":927,"total_pop":927,"earliest_pop":0,"latest_pop":0,"object_role_min_card":1,"object_role_max_card":4,"event_role_min_card":1,"event_role_max_card":1,"min_card":1,"max_card":4},{"activity":"Create Purchase Order","otype":"resource","part_pop":1,"total_pop":6,"earliest_pop":0,"latest_pop":1,"object_role_min_card":0,"object_role_max_card":1598,"event_role_min_card":1,"event_role_max_card":1,"min_card":0,"max_card":1598},{"activity":"Create Purchase Requisition","otype":"material","part_pop":1807,"total_pop":1807,"earliest_pop":1807,"latest_pop":0,"object_role_min_card":1,"object_role_max_card":1,"event_role_min_card":1,"event_role_max_card":4,"min_card":1,"max_card":1},{"activity":"Create Purchase Requisition","otype":"purchase_requisition","part_pop":729,"total_pop":927,"earliest_pop":729,"latest_pop":0,"object_role_min_card":0,"object_role_max_card":1,"event_role_min_card":1,"event_role_max_card":1,"min_card":0,"max_card":1},{"activity":"Create Purchase Requisition","otype":"resource","part_pop":1,"total_pop":6,"earliest_pop":1,"latest_pop":1,"object_role_min_card":0,"object_role_max_card":729,"event_role_min_card":1,"event_role_max_card":1,"min_card":0,"max_card":729},{"activity":"Create Request for Quotation","otype":"purchase_requisition","part_pop":927,"total_pop":927,"earliest_pop":198,"latest_pop":927,"object_role_min_card":1,"object_role_max_card":1,"event_role_min_card":1,"event_role_max_card":1,"min_card":1,"max_card":1},{"activity":"Create Request for Quotation","otype":"quotation","part_pop":927,"total_pop":927,"earliest_pop":927,"latest_pop":0,"object_role_min_card":1,"object_role_max_card":1,"event_role_min_card":1,"event_role_max_card":1,"min_card":1,"max_card":1},{"activity":"Create Request for Quotation","otype":"resource","part_pop":1,"total_pop":6,"earliest_pop":1,"latest_pop":0,"object_role_min_card":0,"object_role_max_card":927,"event_role_min_card":1,"event_role_max_card":1,"min_card":0,"max_card":927},{"activity":"Delegate Purchase Requisition Approval","otype":"material","part_pop":308,"total_pop":1807,"earliest_pop":0,"latest_pop":308,"object_role_min_card":0,"object_role_max_card":1,"event_role_min_card":1,"event_role_max_card":4,"min_card":0,"max_card":1},{"activity":"Delegate Purchase Requisition Approval","otype":"purchase_requisition","part_pop":122,"total_pop":927,"earliest_pop":0,"latest_pop":0,"object_role_min_card":0,"object_role_max_card":1,"event_role_min_card":1,"event_role_max_card":1,"min_card":0,"max_card":1},{"activity":"Delegate Purchase Requisition Approval","otype":"resource","part_pop":1,"total_pop":6,"earliest_pop":0,"latest_pop":0,"object_role_min_card":0,"object_role_max_card":122,"event_role_min_card":1,"event_role_max_card":1,"min_card":0,"max_card":122},{"activity":"Execute Payment","otype":"goods_receipt","part_pop":1941,"total_pop":1941,"earliest_pop":0,"latest_pop":1744,"object_role_min_card":1,"object_role_max_card":5,"event_role_min_card":1,"event_role_max_card":4,"min_card":1,"max_card":5},{"activity":"Execute Payment","otype":"invoice_receipt","part_pop":927,"total_pop":927,"earliest_pop":0,"latest_pop":927,"object_role_min_card":1,"object_role_max_card":5,"event_role_min_card":1,"event_role_max_card":1,"min_card":1,"max_card":5},{"activity":"Execute Payment","otype":"payment","part_pop":927,"total_pop":927,"earliest_pop":927,"latest_pop":927,"object_role_min_card":1,"object_role_max_card":5,"event_role_min_card":1,"event_role_max_card":1,"min_card":1,"max_card":5},{"activity":"Execute Payment","otype":"purchase_order","part_pop":1598,"total_pop":1598,"earliest_pop":0,"latest_pop":1398,"object_role_min_card":1,"object_role_max_card":5,"event_role_min_card":1,"event_role_max_card":4,"min_card":1,"max_card":5},{"activity":"Execute Payment","otype":"resource","part_pop":1,"total_pop":6,"earliest_pop":0,"latest_pop":1,"object_role_min_card":0,"object_role_max_card":1166,"event_role_min_card":1,"event_role_max_card":1,"min_card":0,"max_card":1166},{"activity":"Perform Two-Way Match","otype":"goods_receipt","part_pop":1941,"total_pop":1941,"earliest_pop":0,"latest_pop":0,"object_role_min_card":1,"object_role_max_card":1,"event_role_min_card":1,"event_role_max_card":1,"min_card":1,"max_card":1},{"activity":"Perform Two-Way Match","otype":"invoice_receipt","part_pop":927,"total_pop":927,"earliest_pop":0,"latest_pop":0,"object_role_min_card":1,"object_role_max_card":4,"event_role_min_card":1,"event_role_max_card":1,"min_card":1,"max_card":4},{"activity":"Perform Two-Way Match","otype":"resource","part_pop":1,"total_pop":6,"earliest_pop":0,"latest_pop":0,"object_role_min_card":0,"object_role_max_card":1941,"event_role_min_card":1,"event_role_max_card":1,"min_card":0,"max_card":1941}];
+            var eventObjectSidebar = document.getElementById('event-object-sidebar');
+var eventObjectToggle = document.getElementById('event-object-toggle');
+var eventObjectTitle = document.getElementById('event-object-details-title');
+var eventObjectTableBody = document.getElementById('event-object-table-body');
+var eventObjectEmpty = document.getElementById('event-object-empty');
+var activityFilterList = document.getElementById('event-object-activity-filter-list');
+var objectFilterList = document.getElementById('event-object-object-filter-list');
+var clearFiltersButton = document.getElementById('event-object-clear-filters');
+var physicsSettleToken = 0;
+var filterState = {
+    activities: [],
+    objects: []
+};
+
+function configureDynamicNetwork() {
+    if (typeof network === 'undefined' || !network || typeof network.setOptions !== 'function') {
+        return;
+    }
+
+    network.setOptions({
+        physics: {
+            enabled: false,
+            solver: 'barnesHut',
+            barnesHut: {
+                gravitationalConstant: -5200,
+                centralGravity: 0.26,
+                springLength: 95,
+                springConstant: 0.07,
+                damping: 0.84,
+                avoidOverlap: 0.65
+            },
+            maxVelocity: 4,
+            minVelocity: 0.45,
+            timestep: 0.3,
+            stabilization: {
+                enabled: true,
+                iterations: 240,
+                updateInterval: 25,
+                onlyDynamicEdges: false,
+                fit: true
+            }
+        },
+        interaction: {
+            dragNodes: true,
+            dragView: true,
+            zoomView: true
+        },
+        edges: {
+            arrows: {
+                to: { enabled: false },
+                from: { enabled: false }
+            },
+            smooth: {
+                enabled: false
+            }
+        }
+    });
+}
+
+function runPhysicsSettleBurst() {
+    if (typeof network === 'undefined' || !network || typeof network.setOptions !== 'function') {
+        return;
+    }
+
+    physicsSettleToken += 1;
+    var currentToken = physicsSettleToken;
+
+    network.setOptions({ physics: { enabled: true } });
+
+    if (typeof network.stabilize === 'function') {
+        network.stabilize(180);
+    }
+
+    if (typeof network.once === 'function') {
+        network.once('stabilized', function() {
+            if (currentToken !== physicsSettleToken) return;
+            network.setOptions({ physics: { enabled: false } });
+        });
+    }
+
+    setTimeout(function() {
+        if (currentToken !== physicsSettleToken) return;
+        network.setOptions({ physics: { enabled: false } });
+    }, 1200);
+}
+
+function normalizeRoleNodeAppearance() {
+    if (
+        typeof network === 'undefined' ||
+        !network ||
+        !network.body ||
+        !network.body.data ||
+        !network.body.data.nodes
+    ) {
+        return;
+    }
+
+    var nodeIds = network.body.data.nodes.getIds();
+    var updates = [];
+
+    nodeIds.forEach(function(nodeId) {
+        var nodeIdStr = String(nodeId);
+        if (!nodeIdStr.startsWith('role::')) return;
+
+        var parsedRole = parseRoleKey(nodeIdStr.replace('role::', ''));
+        var roleLabel = parsedRole ? formatRoleDisplay(parsedRole.activity, parsedRole.otype) : nodeIdStr;
+
+        updates.push({
+            id: nodeId,
+            shape: 'circle',
+            label: roleLabel,
+            margin: 2,
+            font: { size: 8, face: 'Arial', color: '#1f4f2b' }
+        });
+    });
+
+    if (updates.length > 0) {
+        network.body.data.nodes.update(updates);
+    }
+}
+
+function getRoleKey(activity, otype) {
+    return String(activity) + '::' + String(otype);
+}
+
+function parseRoleKey(roleKey) {
+    if (!roleKey) return null;
+    var splitIdx = roleKey.lastIndexOf('::');
+    if (splitIdx < 0) return null;
+    return {
+        activity: roleKey.substring(0, splitIdx),
+        otype: roleKey.substring(splitIdx + 2)
+    };
+}
+
+function normalizeRoleToken(value) {
+    return String(value || '').trim();
+}
+
+function formatRoleDisplay(activity, otype) {
+    var activityTokens = normalizeRoleToken(activity)
+        .split(/[^A-Za-z0-9]+/)
+        .filter(function(token) { return token.length > 0; });
+    var objectTokens = normalizeRoleToken(otype)
+        .split(/[^A-Za-z0-9]+/)
+        .filter(function(token) { return token.length > 0; });
+
+    var activityCode = '';
+    if (activityTokens.length >= 2) {
+        activityCode = activityTokens[0].charAt(0) + activityTokens[1].charAt(0);
+    } else if (activityTokens.length === 1) {
+        activityCode = activityTokens[0].slice(0, 2);
+    }
+    if (activityCode.length < 2) {
+        activityCode = (activityCode + 'X').slice(0, 2);
+    }
+
+    var objectCode = objectTokens.length > 0 ? objectTokens[0].charAt(0) : 'X';
+    return 'Role_' + activityCode.toUpperCase() + '_' + objectCode.toUpperCase();
+}
+
+function labelSizeForHex(label, fontSize, padding, minWidth, minHeight) {
+    var lines = String(label || '').split('\n');
+    if (lines.length === 0) {
+        lines = [''];
+    }
+
+    var longestLine = lines.reduce(function(maxLen, line) {
+        return Math.max(maxLen, String(line).length);
+    }, 0);
+    var lineCount = Math.max(lines.length, 1);
+
+    var approxCharWidth = fontSize * 0.72;
+    var approxLineHeight = fontSize * 1.35;
+
+    var width = Math.ceil((longestLine * approxCharWidth) + (padding * 2) + 24);
+    var height = Math.ceil((lineCount * approxLineHeight) + (padding * 2) + 10);
+
+    return {
+        widthConstraint: { minimum: Math.max(width, minWidth) },
+        heightConstraint: { minimum: Math.max(height, minHeight) }
+    };
+}
+
+function hideAllGraphElements() {
+    if (
+        typeof network === 'undefined' ||
+        !network.body ||
+        !network.body.data ||
+        !network.body.data.edges ||
+        !network.body.data.nodes
+    ) {
+        return;
+    }
+
+    var allNodeIds = network.body.data.nodes.getIds();
+    allNodeIds.forEach(function(nodeId) {
+        network.body.data.nodes.update({ id: nodeId, hidden: true });
+    });
+
+    var allEdgeIds = network.body.data.edges.getIds();
+    allEdgeIds.forEach(function(edgeId) {
+        network.body.data.edges.update({ id: edgeId, hidden: true });
+    });
+}
+
+function hasActiveFilter() {
+    var selection = buildSelection();
+    return selection.activities.length > 0 || selection.objects.length > 0;
+}
+
+function setFilterSelection(filterType, values) {
+    var valueSet = {};
+    (values || []).forEach(function(v) {
+        valueSet[String(v)] = true;
+    });
+    filterState[filterType] = Object.keys(valueSet).sort();
+}
+
+function getFilterSelection(filterType) {
+    return (filterState[filterType] || []).slice();
+}
+
+function buildFilterItems(listEl, values, selectedValues, labelFn, filterType) {
+    if (!listEl) return;
+    var selectedSet = {};
+    (selectedValues || []).forEach(function(v) {
+        selectedSet[String(v)] = true;
+    });
+
+    listEl.innerHTML = '';
+
+    values.forEach(function(value) {
+        var item = document.createElement('label');
+        item.className = 'event-object-filter-item';
+
+        var checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.value = value;
+        checkbox.checked = Boolean(selectedSet[value]);
+
+        checkbox.addEventListener('change', function() {
+            var next = getFilterSelection(filterType);
+            var idx = next.indexOf(value);
+            if (checkbox.checked && idx < 0) {
+                next.push(value);
+            }
+            if (!checkbox.checked && idx >= 0) {
+                next.splice(idx, 1);
+            }
+            setFilterSelection(filterType, next);
+            applyGraphFilter();
+        });
+
+        var text = document.createElement('span');
+        text.textContent = labelFn ? labelFn(value) : value;
+
+        item.appendChild(checkbox);
+        item.appendChild(text);
+        listEl.appendChild(item);
+    });
+}
+
+function buildSelection() {
+    return {
+        activities: getFilterSelection('activities'),
+        objects: getFilterSelection('objects')
+    };
+}
+
+function filterRowsBySelection(selection) {
+    var activitySet = {};
+    var objectSet = {};
+
+    (selection.activities || []).forEach(function(v) { activitySet[v] = true; });
+    (selection.objects || []).forEach(function(v) { objectSet[v] = true; });
+
+    var hasActivityFilter = (selection.activities || []).length > 0;
+    var hasObjectFilter = (selection.objects || []).length > 0;
+
+    return eventObjectData.filter(function(row) {
+        if (hasActivityFilter && !activitySet[row.activity]) {
+            return false;
+        }
+        if (hasObjectFilter && !objectSet[row.otype]) {
+            return false;
+        }
+        return true;
+    });
+}
+
+function getFilteredRows() {
+    return filterRowsBySelection(buildSelection());
+}
+
+function setOptionsFromValues(selectEl, values, labelFn, selectedValues) {
+    buildFilterItems(selectEl, values, selectedValues, labelFn, 'activities');
+}
+
+function updateFilterOptions() {
+    if (!activityFilterList || !objectFilterList) {
+        return;
+    }
+
+    var currentSelection = buildSelection();
+
+    var rowsForActivity = filterRowsBySelection({
+        activities: [],
+        objects: currentSelection.objects
+    });
+    var rowsForObject = filterRowsBySelection({
+        activities: currentSelection.activities,
+        objects: []
+    });
+
+    var activityValues = Array.from(new Set(rowsForActivity.map(function(r) { return r.activity; }))).sort();
+    var objectValues = Array.from(new Set(rowsForObject.map(function(r) { return r.otype; }))).sort();
+
+    var validActivitySelection = currentSelection.activities.filter(function(value) {
+        return activityValues.indexOf(value) >= 0;
+    });
+    var validObjectSelection = currentSelection.objects.filter(function(value) {
+        return objectValues.indexOf(value) >= 0;
+    });
+
+    setFilterSelection('activities', validActivitySelection);
+    setFilterSelection('objects', validObjectSelection);
+
+    buildFilterItems(activityFilterList, activityValues, validActivitySelection, function(value) { return value; }, 'activities');
+    buildFilterItems(objectFilterList, objectValues, validObjectSelection, function(value) { return value; }, 'objects');
+}
+
+function setGraphVisibleForRows(rows) {
+    hideAllGraphElements();
+    if (!rows || rows.length === 0) {
+        return;
+    }
+
+    var visibleNodeIds = {};
+    var visibleEdgeIds = {};
+    var dynamicNodeUpdates = [];
+    var dynamicEdgeUpdates = [];
+
+    rows.forEach(function(row) {
+        var activity = row.activity;
+        var otype = row.otype;
+        var earliest = row.earliest_pop != null ? row.earliest_pop : 0;
+        var latest = row.latest_pop != null ? row.latest_pop : 0;
+        var total = row.total_pop != null ? row.total_pop : 0;
+        var part = row.part_pop != null ? row.part_pop : 0;
+        var roleLabel = formatRoleDisplay(activity, otype);
+        var earliestLabel = 'Earliest\n' + String(earliest) + '/' + String(part);
+        var latestLabel = 'Latest\n' + String(latest) + '/' + String(part);
+
+        var roleId = 'role::' + activity + '::' + otype;
+        var earliestSubroleId = 'subrole::earliest::' + activity + '::' + otype;
+        var latestSubroleId = 'subrole::latest::' + activity + '::' + otype;
+
+        dynamicNodeUpdates.push({
+            id: roleId,
+            label: roleLabel,
+            shape: 'circle',
+            margin: 2,
+            font: { size: 8, face: 'Arial', color: '#1f4f2b' }
+        });
+
+        dynamicNodeUpdates.push({
+            id: earliestSubroleId,
+            label: earliestLabel,
+            shape: 'circle',
+            color: { background: '#e6f4ea', border: '#188038', highlight: { background: '#d7f1dd', border: '#188038' } },
+            borderWidth: 2,
+            font: { size: 7, face: 'Arial', color: '#0f5a24' },
+            margin: 2,
+            group: 'subrole'
+        });
+
+        dynamicNodeUpdates.push({
+            id: latestSubroleId,
+            label: latestLabel,
+            shape: 'circle',
+            color: { background: '#fce8e6', border: '#c5221f', highlight: { background: '#f9dedc', border: '#c5221f' } },
+            borderWidth: 2,
+            font: { size: 7, face: 'Arial', color: '#8b1d1a' },
+            margin: 2,
+            group: 'subrole'
+        });
+
+        dynamicEdgeUpdates.push({
+            id: 'edge::role_subrole::earliest::' + activity + '::' + otype,
+            from: roleId,
+            to: earliestSubroleId,
+            label: String(earliest) + '/' + String(part),
+            color: { color: '#34a853', highlight: '#188038' },
+            font: { align: 'horizontal', size: 10, background: '#fafafa', strokeWidth: 1, strokeColor: '#dddddd' },
+            width: 1.3,
+            length: 28
+        });
+
+        dynamicEdgeUpdates.push({
+            id: 'edge::role_subrole::latest::' + activity + '::' + otype,
+            from: roleId,
+            to: latestSubroleId,
+            label: String(latest) + '/' + String(part),
+            color: { color: '#ea4335', highlight: '#c5221f' },
+            font: { align: 'horizontal', size: 10, background: '#fafafa', strokeWidth: 1, strokeColor: '#dddddd' },
+            width: 1.3,
+            length: 28
+        });
+
+        visibleNodeIds['event::' + activity] = true;
+        visibleNodeIds[roleId] = true;
+        visibleNodeIds['object::' + otype] = true;
+        visibleNodeIds[earliestSubroleId] = true;
+        visibleNodeIds[latestSubroleId] = true;
+
+        visibleEdgeIds['edge::event_role::' + activity + '::' + otype] = true;
+        visibleEdgeIds['edge::role_object::' + activity + '::' + otype] = true;
+        visibleEdgeIds['edge::role_subrole::earliest::' + activity + '::' + otype] = true;
+        visibleEdgeIds['edge::role_subrole::latest::' + activity + '::' + otype] = true;
+    });
+
+    var nodeUpdates = Object.keys(visibleNodeIds).map(function(nodeId) {
+        return {
+            id: nodeId,
+            hidden: false
+        };
+    });
+
+    var edgeUpdates = Object.keys(visibleEdgeIds).map(function(edgeId) {
+        var isRoleObjectEdge = String(edgeId).startsWith('edge::role_object::');
+        var isRoleSubroleEdge = String(edgeId).startsWith('edge::role_subrole::');
+        return {
+            id: edgeId,
+            hidden: false,
+            length: isRoleSubroleEdge ? 28 : (isRoleObjectEdge ? 75 : 110),
+            arrows: { to: { enabled: false }, from: { enabled: false } }
+        };
+    });
+
+    if (nodeUpdates.length > 0 && network && network.body && network.body.data && network.body.data.nodes) {
+        network.body.data.nodes.update(nodeUpdates);
+        if (dynamicNodeUpdates.length > 0) {
+            network.body.data.nodes.update(dynamicNodeUpdates);
+        }
+    }
+
+    if (edgeUpdates.length > 0 && network && network.body && network.body.data && network.body.data.edges) {
+        network.body.data.edges.update(edgeUpdates);
+        if (dynamicEdgeUpdates.length > 0) {
+            network.body.data.edges.update(dynamicEdgeUpdates);
+        }
+    }
+}
+
+function applyGraphFilter() {
+    updateFilterOptions();
+    var filteredRows = getFilteredRows();
+    renderEventObjectRows(hasActiveFilter() ? 'Filtered Roles' : 'All Roles', filteredRows);
+
+    if (!hasActiveFilter()) {
+        hideAllGraphElements();
+        if (typeof network !== 'undefined' && network && typeof network.setOptions === 'function') {
+            network.setOptions({ physics: { enabled: false } });
+        }
+        return;
+    }
+
+    setGraphVisibleForRows(filteredRows);
+    runPhysicsSettleBurst();
+}
+
+function populateFilterOptions() {
+    updateFilterOptions();
+}
+
+function syncFiltersFromRole(activity, otype) {
+    setFilterSelection('activities', [activity]);
+    setFilterSelection('objects', [otype]);
+}
+
+function clearAllFilters() {
+    setFilterSelection('activities', []);
+    setFilterSelection('objects', []);
+    applyGraphFilter();
+}
+
+function renderEventObjectRows(title, rows) {
+    eventObjectTitle.textContent = title;
+    eventObjectTableBody.innerHTML = '';
+    if (!rows || rows.length === 0) {
+        eventObjectEmpty.style.display = 'block';
+        return;
+    }
+    eventObjectEmpty.style.display = 'none';
+
+    rows.forEach(function(row) {
+        var tr = document.createElement('tr');
+        var roleKey = getRoleKey(row.activity, row.otype);
+        tr.className = 'event-object-role-row';
+        tr.dataset.roleKey = roleKey;
+        var part = String(row.part_pop) + '/' + String(row.total_pop);
+        var earliest = String(row.earliest_pop) + '/' + String(row.part_pop);
+        var latest = String(row.latest_pop) + '/' + String(row.part_pop);
+        var objectRoleMin = row.object_role_min_card != null ? row.object_role_min_card : row.min_card;
+        var objectRoleMax = row.object_role_max_card != null ? row.object_role_max_card : row.max_card;
+        var eventRoleMin = row.event_role_min_card != null ? row.event_role_min_card : row.min_card;
+        var eventRoleMax = row.event_role_max_card != null ? row.event_role_max_card : row.max_card;
+        var objectRoleCard = String(objectRoleMin) + '..' + String(objectRoleMax);
+        var eventRoleCard = String(eventRoleMin) + '..' + String(eventRoleMax);
+        var roleDisplay = formatRoleDisplay(row.activity, row.otype);
+        tr.innerHTML = `
+            <td><span class="role-badge">${roleDisplay}</span></td>
+            <td><span class="evt-badge">${row.activity}</span></td>
+            <td><span class="obj-badge">${row.otype}</span></td>
+            <td>
+                <span class="stat-line">Participation: ${part}</span>
+                <span class="stat-line">Earliest: ${earliest}</span>
+                <span class="stat-line">Latest: ${latest}</span>
+                <span class="stat-line">Global Card: ${objectRoleCard}</span>
+                <span class="stat-line">Individual Card: ${eventRoleCard}</span>
+            </td>
+        `;
+
+        tr.addEventListener('click', function() {
+            syncFiltersFromRole(row.activity, row.otype);
+            applyGraphFilter();
+        });
+
+        eventObjectTableBody.appendChild(tr);
+    });
+
+    if (eventObjectSidebar.classList.contains('collapsed')) {
+        eventObjectSidebar.classList.remove('collapsed');
+        eventObjectToggle.textContent = '◀';
+    }
+}
+
+eventObjectToggle.addEventListener('click', function() {
+    eventObjectSidebar.classList.toggle('collapsed');
+    eventObjectToggle.textContent = eventObjectSidebar.classList.contains('collapsed') ? '▶' : '◀';
+});
+
+if (clearFiltersButton) {
+    clearFiltersButton.addEventListener('click', clearAllFilters);
+}
+
+populateFilterOptions();
+applyGraphFilter();
+
+var waitNetwork = setInterval(function() {
+    if (typeof network === 'undefined') return;
+    clearInterval(waitNetwork);
+    normalizeRoleNodeAppearance();
+    configureDynamicNetwork();
+    hideAllGraphElements();
+}, 200);
+
+        </script>
+        
+</body>
+</html>

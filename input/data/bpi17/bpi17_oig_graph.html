@@ -1,0 +1,802 @@
+<html>
+    <head>
+        <meta charset="utf-8">
+        
+            <script src="lib/bindings/utils.js"></script>
+            <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.2/dist/dist/vis-network.min.css" integrity="sha512-WgxfT5LWjfszlPHXRmBWHkV2eceiWTOBvrKCNbdgDYTHrT2AeLCGbF4sZlZw3UMN3WtL0tGUoIAKsu8mllg/XA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.2/dist/vis-network.min.js" integrity="sha512-LnvoEWDFrqGHlHmDD2101OrLcbsfkrzoSpvtSQtxK3RMnRV0eOkhhBN2dXHKRrUU8p2DGRTk35n4O8nWSVe1mQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+            
+        
+<center>
+<h1></h1>
+</center>
+
+<!-- <link rel="stylesheet" href="../node_modules/vis/dist/vis.min.css" type="text/css" />
+<script type="text/javascript" src="../node_modules/vis/dist/vis.js"> </script>-->
+        <link
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/css/bootstrap.min.css"
+          rel="stylesheet"
+          integrity="sha384-eOJMYsd53ii+scO/bJGFsiCZc+5NDVN2yr8+0RDqr0Ql0h+rP48ckxlpbzKgwra6"
+          crossorigin="anonymous"
+        />
+        <script
+          src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/js/bootstrap.bundle.min.js"
+          integrity="sha384-JEW9xMcG8R+pH31jmWH6WWP0WintQrMb4s7ZOdauHnUtxwoG2vI5DkLtS3qm9Ekf"
+          crossorigin="anonymous"
+        ></script>
+
+
+        <center>
+          <h1></h1>
+        </center>
+        <style type="text/css">
+
+             #mynetwork {
+                 width: 100%;
+                 height: 100vh;
+                 background-color: #f0f2f5;
+                 border: 1px solid lightgray;
+                 position: relative;
+                 float: left;
+             }
+
+             
+
+             
+
+             
+        </style>
+    </head>
+
+
+    <body>
+        <div class="card" style="width: 100%">
+            
+            
+            <div id="mynetwork" class="card-body"></div>
+        </div>
+
+        
+        
+
+        <script type="text/javascript">
+
+              // initialize global variables.
+              var edges;
+              var nodes;
+              var allNodes;
+              var allEdges;
+              var nodeColors;
+              var originalNodes;
+              var network;
+              var container;
+              var options, data;
+              var filter = {
+                  item : '',
+                  property : '',
+                  value : []
+              };
+
+              
+
+              
+
+              // This method is responsible for drawing the graph, returns the drawn network
+              function drawGraph() {
+                  var container = document.getElementById('mynetwork');
+
+                  
+
+                  // parsing and collecting nodes and edges from the python
+                  nodes = new vis.DataSet([{"borderWidth": 2, "color": {"background": "#ffffff", "border": "#1a73e8", "highlight": {"background": "#e8f0fe", "border": "#1a73e8"}}, "font": {"color": "#333"}, "id": "application", "label": "application\n(Total=1575)", "margin": 15, "shadow": true, "shape": "box", "title": "Object: application (Total Pop: 1575)"}, {"borderWidth": 2, "color": {"background": "#ffffff", "border": "#1a73e8", "highlight": {"background": "#e8f0fe", "border": "#1a73e8"}}, "font": {"color": "#333"}, "id": "offer", "label": "offer\n(Total=2130)", "margin": 15, "shadow": true, "shape": "box", "title": "Object: offer (Total Pop: 2130)"}, {"borderWidth": 2, "color": {"background": "#ffffff", "border": "#1a73e8", "highlight": {"background": "#e8f0fe", "border": "#1a73e8"}}, "font": {"color": "#333"}, "id": "resource", "label": "resource\n(Total=141)", "margin": 15, "shadow": true, "shape": "box", "title": "Object: resource (Total Pop: 141)"}, {"borderWidth": 2, "color": {"background": "#ffffff", "border": "#1a73e8", "highlight": {"background": "#e8f0fe", "border": "#1a73e8"}}, "font": {"color": "#333"}, "id": "workflow", "label": "workflow\n(Total=2037)", "margin": 15, "shadow": true, "shape": "box", "title": "Object: workflow (Total Pop: 2037)"}]);
+                  edges = new vis.DataSet([{"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 14, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "application", "id": "0", "label": "Accepted_complete\n0..1 : 1..1", "to": "offer", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 14, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "application", "id": "7", "label": "Accepted_complete\n1..2 : 1..80", "to": "resource", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 14, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "application", "id": "29", "label": "Assess potential fraud_complete\n1..1 : 1..1", "to": "workflow", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 14, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "offer", "id": "35", "label": "Accepted_complete\n1..1 : 0..79", "to": "resource", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 14, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "resource", "id": "42", "label": "Assess potential fraud_complete\n3..6 : 1..1", "to": "workflow", "width": 1.5}]);
+
+                  nodeColors = {};
+                  allNodes = nodes.get({ returnType: "Object" });
+                  for (nodeId in allNodes) {
+                    nodeColors[nodeId] = allNodes[nodeId].color;
+                  }
+                  allEdges = edges.get({ returnType: "Object" });
+                  // adding nodes and edges to the graph
+                  data = {nodes: nodes, edges: edges};
+
+                  var options = {"physics": {"barnesHut": {"gravitationalConstant": -20000, "centralGravity": 0.1, "springLength": 350, "springConstant": 0.03, "damping": 0.5, "avoidOverlap": 0.6}, "minVelocity": 0.75, "stabilization": {"enabled": true, "iterations": 1000, "updateInterval": 50, "onlyDynamicEdges": false, "fit": true}}, "edges": {"smooth": {"type": "dynamic", "forceDirection": "none", "roundness": 0.5}, "arrows": {"to": {"enabled": true, "scaleFactor": 0.5}}}};
+
+                  
+
+
+                  
+
+                  network = new vis.Network(container, data, options);
+
+                  
+
+                  
+
+                  
+
+
+                  
+
+                  return network;
+
+              }
+              drawGraph();
+        </script>
+    
+        <style>body { margin: 0; padding: 0; overflow: hidden; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+#mynetwork { width: 100%; height: 100vh; }
+
+#sidebar {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: 500px;
+    height: 100vh;
+    background: white;
+    box-shadow: -2px 0 12px rgba(0,0,0,0.1);
+    border-left: 1px solid #ddd;
+    z-index: 99999;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.3s ease-in-out;
+}
+
+#sidebar.collapsed {
+    transform: translateX(100%);
+}
+
+#sidebar-header {
+    padding: 15px;
+    background: #f8f9fa;
+    border-bottom: 1px solid #e0e0e0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+#sidebar-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: #202124;
+}
+
+#toggle-sidebar {
+    position: absolute;
+    left: -40px;
+    top: 15px;
+    width: 40px;
+    height: 40px;
+    background: white;
+    border: 1px solid #ddd;
+    border-right: none;
+    border-radius: 8px 0 0 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: -2px 0 8px rgba(0,0,0,0.05);
+    z-index: 1001;
+}
+
+#toggle-sidebar:hover {
+    background: #f1f3f4;
+}
+
+#resizer {
+    width: 8px;
+    height: 100%;
+    position: absolute;
+    left: 0;
+    top: 0;
+    cursor: col-resize;
+    background: transparent;
+    z-index: 1002;
+}
+#resizer:hover {
+    background: #a0c3ff;
+}
+
+/* --- Controls Section & Toggle Switch --- */
+#controls {
+    padding: 15px;
+    border-bottom: 1px solid #f1f3f4;
+    background: #fff;
+    flex-shrink: 0;
+}
+
+.control-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.view-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #5f6368;
+}
+
+.view-status {
+    font-size: 11px;
+    color: #70757a;
+    margin-top: 4px;
+}
+
+/* The Switch Box */
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 40px;
+  height: 20px;
+}
+
+/* Hide default HTML checkbox */
+.switch input { 
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+/* The Slider */
+.slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #ccc;
+  -webkit-transition: .4s;
+  transition: .4s;
+}
+
+.slider:before {
+  position: absolute;
+  content: "";
+  height: 16px;
+  width: 16px;
+  left: 2px;
+  bottom: 2px;
+  background-color: white;
+  -webkit-transition: .4s;
+  transition: .4s;
+}
+
+input:checked + .slider {
+  background-color: #1a73e8;
+}
+
+input:focus + .slider {
+  box-shadow: 0 0 1px #1a73e8;
+}
+
+input:checked + .slider:before {
+  -webkit-transform: translateX(20px);
+  -ms-transform: translateX(20px);
+  transform: translateX(20px);
+}
+
+/* Rounded sliders */
+.slider.round {
+  border-radius: 34px;
+}
+
+.slider.round:before {
+  border-radius: 50%;
+}
+
+/* --- End Controls --- */
+
+.sidebar-section {
+    padding: 15px;
+    border-bottom: 1px solid #f1f3f4;
+    flex-shrink: 0;
+}
+
+.section-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    color: #5f6368;
+    font-weight: 700;
+    margin-bottom: 10px;
+    letter-spacing: 0.5px;
+}
+
+#event-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+.event-chip {
+    font-size: 11px;
+    padding: 4px 10px;
+    background: #e8f0fe;
+    color: #1a73e8;
+    border-radius: 12px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all 0.2s;
+}
+
+.event-chip:hover {
+    background: #d2e3fc;
+    border-color: #1a73e8;
+}
+
+#details-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0;
+}
+
+table.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px; 
+}
+
+table.data-table th {
+    background-color: #fff;
+    color: #5f6368;
+    font-weight: 600;
+    padding: 8px 12px;
+    border-bottom: 2px solid #f1f3f4;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+th.sortable {
+    cursor: pointer;
+    user-select: none;
+    transition: background-color 0.2s;
+}
+
+th.sortable:hover {
+    background-color: #f1f3f4;
+    color: #202124;
+}
+
+.sort-icon {
+    display: inline-block;
+    margin-left: 4px;
+    font-size: 10px;
+    vertical-align: middle;
+    width: 10px;
+}
+
+.col-left { text-align: left; }
+.col-right { text-align: right; }
+.col-center { text-align: center; }
+
+table.data-table td {
+    padding: 8px 12px;
+    border-bottom: 1px solid #f1f3f4;
+    color: #3c4043;
+    vertical-align: middle;
+}
+
+table.data-table tr:hover {
+    background-color: #f8f9fa;
+}
+
+.pop-badge {
+    display: block;
+    margin-top: 3px;
+    color: #70757a;
+    font-size: 10px;
+}
+
+.event-badge {
+    font-weight: 600;
+    color: #1a73e8;
+}
+
+/* Cardinality Badges */
+.card-badge-container {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+    padding: 0 4px;
+    box-sizing: border-box;
+}
+
+.card-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    background-color: #f1f3f4;
+    border-radius: 4px;
+    padding: 3px 8px;
+    min-width: 80px;
+    font-size: 11px;
+    font-family: monospace;
+    border: 1px solid #e0e0e0;
+}
+
+.align-st { 
+    align-self: flex-start;
+}
+
+.align-ts { 
+    align-self: flex-end; 
+    margin-left: auto; /* Force right alignment */
+}
+
+.card-arrow { color: #5f6368; font-weight: bold; margin-right: 6px;}
+.card-val { font-weight: 600; color: #202124; }
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #dadce0; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #bdc1c6; }</style>
+        <div id="sidebar">
+    <div id="resizer"></div>
+    <!-- Button to collapse/expand the sidebar -->
+    <div id="toggle-sidebar" onclick="toggleSidebar()" title="Toggle Sidebar">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5f6368" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="15" y1="3" x2="15" y2="21"></line>
+        </svg>
+    </div>
+    
+    <div id="sidebar-header">
+        <span id="sidebar-title">Schema Explorer</span>
+    </div>
+
+    <!-- Toggle Controls for Aggregation -->
+    <div id="controls">
+        <div class="control-row">
+            <span class="view-label">Aggregation Mode</span>
+            <label class="switch">
+                <input type="checkbox" id="view-toggle" onchange="toggleViewMode()">
+                <span class="slider round"></span>
+            </label>
+        </div>
+        <div class="view-status">
+            <span id="view-status-text">Detailed View (All Events)</span>
+        </div>
+    </div>
+    
+    <div class="sidebar-section">
+        <div class="section-title">All Events</div>
+        <div id="event-list"></div>
+    </div>
+    
+    <div class="sidebar-section">
+        <div class="section-title" id="details-title">Selected Details</div>
+    </div>
+    
+    <div id="details-content">
+        <table class="data-table">
+            <thead id="table-head"></thead>
+            <tbody id="table-body"></tbody>
+        </table>
+        <div id="empty-state" style="padding: 20px; color: #70757a; font-size: 12px; text-align: center;">
+            Select an object, edge, or event from the list to view details.
+        </div>
+    </div>
+</div>
+        <script>
+            var schemaData = [{"otype1":"application","otype1_part_pop":1575,"otype1_total_pop":1575,"otype1_earliest_pop":0,"otype1_latest_pop":0,"otype2":"offer","otype2_part_pop":865,"otype2_total_pop":2130,"otype2_earliest_pop":0,"otype2_latest_pop":865,"viatype":"Accepted_complete","ABCardinalityMin":0,"ABCardinalityMax":1,"BACardinalityMin":1,"BACardinalityMax":1,"id":0},{"otype1":"application","otype1_part_pop":772,"otype1_total_pop":1575,"otype1_earliest_pop":0,"otype1_latest_pop":697,"otype2":"offer","otype2_part_pop":1028,"otype2_total_pop":2130,"otype2_earliest_pop":0,"otype2_latest_pop":1028,"viatype":"Cancelled_complete","ABCardinalityMin":1,"ABCardinalityMax":6,"BACardinalityMin":1,"BACardinalityMax":1,"id":1},{"otype1":"application","otype1_part_pop":1575,"otype1_total_pop":1575,"otype1_earliest_pop":0,"otype1_latest_pop":0,"otype2":"offer","otype2_part_pop":2130,"otype2_total_pop":2130,"otype2_earliest_pop":2130,"otype2_latest_pop":0,"viatype":"Created_complete","ABCardinalityMin":1,"ABCardinalityMax":7,"BACardinalityMin":1,"BACardinalityMax":1,"id":2},{"otype1":"application","otype1_part_pop":195,"otype1_total_pop":1575,"otype1_earliest_pop":0,"otype1_latest_pop":105,"otype2":"offer","otype2_part_pop":233,"otype2_total_pop":2130,"otype2_earliest_pop":0,"otype2_latest_pop":233,"viatype":"Refused_complete","ABCardinalityMin":1,"ABCardinalityMax":3,"BACardinalityMin":1,"BACardinalityMax":1,"id":3},{"otype1":"application","otype1_part_pop":1096,"otype1_total_pop":1575,"otype1_earliest_pop":0,"otype1_latest_pop":0,"otype2":"offer","otype2_part_pop":1173,"otype2_total_pop":2130,"otype2_earliest_pop":0,"otype2_latest_pop":1,"viatype":"Returned_complete","ABCardinalityMin":1,"ABCardinalityMax":3,"BACardinalityMin":1,"BACardinalityMax":1,"id":4},{"otype1":"application","otype1_part_pop":1555,"otype1_total_pop":1575,"otype1_earliest_pop":0,"otype1_latest_pop":0,"otype2":"offer","otype2_part_pop":1967,"otype2_total_pop":2130,"otype2_earliest_pop":0,"otype2_latest_pop":2,"viatype":"Sent (mail and online)_complete","ABCardinalityMin":1,"ABCardinalityMax":7,"BACardinalityMin":1,"BACardinalityMax":1,"id":5},{"otype1":"application","otype1_part_pop":97,"otype1_total_pop":1575,"otype1_earliest_pop":0,"otype1_latest_pop":1,"otype2":"offer","otype2_part_pop":108,"otype2_total_pop":2130,"otype2_earliest_pop":0,"otype2_latest_pop":1,"viatype":"Sent (online only)_complete","ABCardinalityMin":1,"ABCardinalityMax":3,"BACardinalityMin":1,"BACardinalityMax":1,"id":6},{"otype1":"application","otype1_part_pop":1575,"otype1_total_pop":1575,"otype1_earliest_pop":0,"otype1_latest_pop":0,"otype2":"resource","otype2_part_pop":128,"otype2_total_pop":141,"otype2_earliest_pop":69,"otype2_latest_pop":1,"viatype":"Accepted_complete","ABCardinalityMin":1,"ABCardinalityMax":2,"BACardinalityMin":1,"BACardinalityMax":80,"id":7},{"otype1":"application","otype1_part_pop":14,"otype1_total_pop":1575,"otype1_earliest_pop":0,"otype1_latest_pop":3,"otype2":"resource","otype2_part_pop":3,"otype2_total_pop":141,"otype2_earliest_pop":2,"otype2_latest_pop":2,"viatype":"Assess potential fraud_complete","ABCardinalityMin":1,"ABCardinalityMax":1,"BACardinalityMin":3,"BACardinalityMax":6,"id":8},{"otype1":"application","otype1_part_pop":20,"otype1_total_pop":1575,"otype1_earliest_pop":0,"otype1_latest_pop":11,"otype2":"resource","otype2_part_pop":19,"otype2_total_pop":141,"otype2_earliest_pop":0,"otype2_latest_pop":1,"viatype":"Call after offers_complete","ABCardinalityMin":1,"ABCardinalityMax":1,"BACardinalityMin":1,"BACardinalityMax":2,"id":9},{"otype1":"application","otype1_part_pop":135,"otype1_total_pop":1575,"otype1_earliest_pop":0,"otype1_latest_pop":37,"otype2":"resource","otype2_part_pop":55,"otype2_total_pop":141,"otype2_earliest_pop":0,"otype2_latest_pop":1,"viatype":"Call incomplete files_complete","ABCardinalityMin":1,"ABCardinalityMax":2,"BACardinalityMin":1,"BACardinalityMax":9,"id":10},{"otype1":"application","otype1_part_pop":772,"otype1_total_pop":1575,"otype1_earliest_pop":0,"otype1_latest_pop":697,"otype2":"resource","otype2_part_pop":96,"otype2_total_pop":141,"otype2_earliest_pop":1,"otype2_latest_pop":9,"viatype":"Cancelled_complete","ABCardinalityMin":1,"ABCardinalityMax":3,"BACardinalityMin":1,"BACardinalityMax":398,"id":11},{"otype1":"application","otype1_part_pop":941,"otype1_total_pop":1575,"otype1_earliest_pop":0,"otype1_latest_pop":3,"otype2":"resource","otype2_part_pop":93,"otype2_total_pop":141,"otype2_earliest_pop":0,"otype2_latest_pop":0,"viatype":"Complete application_complete","ABCardinalityMin":1,"ABCardinalityMax":1,"BACardinalityMin":1,"BACardinalityMax":49,"id":12},{"otype1":"application","otype1_part_pop":1568,"otype1_total_pop":1575,"otype1_earliest_pop":0,"otype1_latest_pop":2,"otype2":"resource","otype2_part_pop":97,"otype2_total_pop":141,"otype2_earliest_pop":0,"otype2_latest_pop":46,"viatype":"Complete_complete","ABCardinalityMin":1,"ABCardinalityMax":1,"BACardinalityMin":1,"BACardinalityMax":65,"id":13},{"otype1":"application","otype1_part_pop":1575,"otype1_total_pop":1575,"otype1_earliest_pop":0,"otype1_latest_pop":0,"otype2":"resource","otype2_part_pop":87,"otype2_total_pop":141,"otype2_earliest_pop":1,"otype2_latest_pop":12,"viatype":"Concept_complete","ABCardinalityMin":1,"ABCardinalityMax":1,"BACardinalityMin":1,"BACardinalityMax":836,"id":14},{"otype1":"application","otype1_part_pop":1575,"otype1_total_pop":1575,"otype1_earliest_pop":1575,"otype1_latest_pop":0,"otype2":"resource","otype2_part_pop":84,"otype2_total_pop":141,"otype2_earliest_pop":15,"otype2_latest_pop":0,"viatype":"Create Application_complete","ABCardinalityMin":1,"ABCardinalityMax":1,"BACardinalityMin":1,"BACardinalityMax":994,"id":15},{"otype1":"application","otype1_part_pop":1575,"otype1_total_pop":1575,"otype1_earliest_pop":0,"otype1_latest_pop":0,"otype2":"resource","otype2_part_pop":98,"otype2_total_pop":141,"otype2_earliest_pop":9,"otype2_latest_pop":0,"viatype":"Create Offer_complete","ABCardinalityMin":1,"ABCardinalityMax":6,"BACardinalityMin":1,"BACardinalityMax":70,"id":16},{"otype1":"application","otype1_part_pop":1575,"otype1_total_pop":1575,"otype1_earliest_pop":0,"otype1_latest_pop":0,"otype2":"resource","otype2_part_pop":98,"otype2_total_pop":141,"otype2_earliest_pop":0,"otype2_latest_pop":3,"viatype":"Created_complete","ABCardinalityMin":1,"ABCardinalityMax":6,"BACardinalityMin":1,"BACardinalityMax":70,"id":17},{"otype1":"application","otype1_part_pop":196,"otype1_total_pop":1575,"otype1_earliest_pop":0,"otype1_latest_pop":0,"otype2":"resource","otype2_part_pop":36,"otype2_total_pop":141,"otype2_earliest_pop":7,"otype2_latest_pop":0,"viatype":"Denied_complete","ABCardinalityMin":1,"ABCardinalityMax":1,"BACardinalityMin":1,"BACardinalityMax":24,"id":18},{"otype1":"application","otype1_part_pop":164,"otype1_total_pop":1575,"otype1_earliest_pop":0,"otype1_latest_pop":0,"otype2":"resource","otype2_part_pop":36,"otype2_total_pop":141,"otype2_earliest_pop":6,"otype2_latest_pop":0,"viatype":"Handle leads_complete","ABCardinalityMin":1,"ABCardinalityMax":1,"BACardinalityMin":1,"BACardinalityMax":22,"id":19},{"otype1":"application","otype1_part_pop":735,"otype1_total_pop":1575,"otype1_earliest_pop":0,"otype1_latest_pop":0,"otype2":"resource","otype2_part_pop":52,"otype2_total_pop":141,"otype2_earliest_pop":5,"otype2_latest_pop":12,"viatype":"Incomplete_complete","ABCardinalityMin":1,"ABCardinalityMax":5,"BACardinalityMin":1,"BACardinalityMax":106,"id":20},{"otype1":"application","otype1_part_pop":865,"otype1_total_pop":1575,"otype1_earliest_pop":0,"otype1_latest_pop":508,"otype2":"resource","otype2_part_pop":39,"otype2_total_pop":141,"otype2_earliest_pop":0,"otype2_latest_pop":9,"viatype":"Pending_complete","ABCardinalityMin":1,"ABCardinalityMax":1,"BACardinalityMin":1,"BACardinalityMax":79,"id":21},{"otype1":"application","otype1_part_pop":195,"otype1_total_pop":1575,"otype1_earliest_pop":0,"otype1_latest_pop":105,"otype2":"resource","otype2_part_pop":35,"otype2_total_pop":141,"otype2_earliest_pop":0,"otype2_latest_pop":4,"viatype":"Refused_complete","ABCardinalityMin":1,"ABCardinalityMax":1,"BACardinalityMin":1,"BACardinalityMax":24,"id":22},{"otype1":"application","otype1_part_pop":1096,"otype1_total_pop":1575,"otype1_earliest_pop":0,"otype1_latest_pop":0,"otype2":"resource","otype2_part_pop":36,"otype2_total_pop":141,"otype2_earliest_pop":1,"otype2_latest_pop":9,"viatype":"Returned_complete","ABCardinalityMin":1,"ABCardinalityMax":3,"BACardinalityMin":1,"BACardinalityMax":122,"id":23},{"otype1":"application","otype1_part_pop":1555,"otype1_total_pop":1575,"otype1_earliest_pop":0,"otype1_latest_pop":0,"otype2":"resource","otype2_part_pop":96,"otype2_total_pop":141,"otype2_earliest_pop":1,"otype2_latest_pop":8,"viatype":"Sent (mail and online)_complete","ABCardinalityMin":1,"ABCardinalityMax":4,"BACardinalityMin":1,"BACardinalityMax":71,"id":24},{"otype1":"application","otype1_part_pop":97,"otype1_total_pop":1575,"otype1_earliest_pop":0,"otype1_latest_pop":1,"otype2":"resource","otype2_part_pop":45,"otype2_total_pop":141,"otype2_earliest_pop":0,"otype2_latest_pop":7,"viatype":"Sent (online only)_complete","ABCardinalityMin":1,"ABCardinalityMax":2,"BACardinalityMin":1,"BACardinalityMax":11,"id":25},{"otype1":"application","otype1_part_pop":994,"otype1_total_pop":1575,"otype1_earliest_pop":0,"otype1_latest_pop":0,"otype2":"resource","otype2_part_pop":1,"otype2_total_pop":141,"otype2_earliest_pop":0,"otype2_latest_pop":0,"viatype":"Submitted_complete","ABCardinalityMin":1,"ABCardinalityMax":1,"BACardinalityMin":994,"BACardinalityMax":994,"id":26},{"otype1":"application","otype1_part_pop":528,"otype1_total_pop":1575,"otype1_earliest_pop":0,"otype1_latest_pop":208,"otype2":"resource","otype2_part_pop":40,"otype2_total_pop":141,"otype2_earliest_pop":2,"otype2_latest_pop":1,"viatype":"Validate application_complete","ABCardinalityMin":1,"ABCardinalityMax":4,"BACardinalityMin":1,"BACardinalityMax":76,"id":27},{"otype1":"application","otype1_part_pop":1099,"otype1_total_pop":1575,"otype1_earliest_pop":0,"otype1_latest_pop":0,"otype2":"resource","otype2_part_pop":87,"otype2_total_pop":141,"otype2_earliest_pop":22,"otype2_latest_pop":16,"viatype":"Validating_complete","ABCardinalityMin":1,"ABCardinalityMax":6,"BACardinalityMin":1,"BACardinalityMax":150,"id":28},{"otype1":"application","otype1_part_pop":14,"otype1_total_pop":1575,"otype1_earliest_pop":0,"otype1_latest_pop":3,"otype2":"workflow","otype2_part_pop":14,"otype2_total_pop":2037,"otype2_earliest_pop":14,"otype2_latest_pop":14,"viatype":"Assess potential fraud_complete","ABCardinalityMin":1,"ABCardinalityMax":1,"BACardinalityMin":1,"BACardinalityMax":1,"id":29},{"otype1":"application","otype1_part_pop":20,"otype1_total_pop":1575,"otype1_earliest_pop":0,"otype1_latest_pop":11,"otype2":"workflow","otype2_part_pop":20,"otype2_total_pop":2037,"otype2_earliest_pop":20,"otype2_latest_pop":20,"viatype":"Call after offers_complete","ABCardinalityMin":1,"ABCardinalityMax":1,"BACardinalityMin":1,"BACardinalityMax":1,"id":30},{"otype1":"application","otype1_part_pop":135,"otype1_total_pop":1575,"otype1_earliest_pop":0,"otype1_latest_pop":37,"otype2":"workflow","otype2_part_pop":140,"otype2_total_pop":2037,"otype2_earliest_pop":140,"otype2_latest_pop":140,"viatype":"Call incomplete files_complete","ABCardinalityMin":1,"ABCardinalityMax":2,"BACardinalityMin":1,"BACardinalityMax":1,"id":31},{"otype1":"application","otype1_part_pop":941,"otype1_total_pop":1575,"otype1_earliest_pop":0,"otype1_latest_pop":3,"otype2":"workflow","otype2_part_pop":941,"otype2_total_pop":2037,"otype2_earliest_pop":941,"otype2_latest_pop":941,"viatype":"Complete application_complete","ABCardinalityMin":1,"ABCardinalityMax":1,"BACardinalityMin":1,"BACardinalityMax":1,"id":32},{"otype1":"application","otype1_part_pop":164,"otype1_total_pop":1575,"otype1_earliest_pop":0,"otype1_latest_pop":0,"otype2":"workflow","otype2_part_pop":164,"otype2_total_pop":2037,"otype2_earliest_pop":164,"otype2_latest_pop":164,"viatype":"Handle leads_complete","ABCardinalityMin":1,"ABCardinalityMax":1,"BACardinalityMin":1,"BACardinalityMax":1,"id":33},{"otype1":"application","otype1_part_pop":528,"otype1_total_pop":1575,"otype1_earliest_pop":0,"otype1_latest_pop":208,"otype2":"workflow","otype2_part_pop":758,"otype2_total_pop":2037,"otype2_earliest_pop":758,"otype2_latest_pop":758,"viatype":"Validate application_complete","ABCardinalityMin":1,"ABCardinalityMax":5,"BACardinalityMin":1,"BACardinalityMax":1,"id":34},{"otype1":"offer","otype1_part_pop":865,"otype1_total_pop":2130,"otype1_earliest_pop":0,"otype1_latest_pop":865,"otype2":"resource","otype2_part_pop":128,"otype2_total_pop":141,"otype2_earliest_pop":69,"otype2_latest_pop":1,"viatype":"Accepted_complete","ABCardinalityMin":1,"ABCardinalityMax":1,"BACardinalityMin":0,"BACardinalityMax":79,"id":35},{"otype1":"offer","otype1_part_pop":1028,"otype1_total_pop":2130,"otype1_earliest_pop":0,"otype1_latest_pop":1028,"otype2":"resource","otype2_part_pop":96,"otype2_total_pop":141,"otype2_earliest_pop":1,"otype2_latest_pop":9,"viatype":"Cancelled_complete","ABCardinalityMin":1,"ABCardinalityMax":1,"BACardinalityMin":1,"BACardinalityMax":495,"id":36},{"otype1":"offer","otype1_part_pop":2130,"otype1_total_pop":2130,"otype1_earliest_pop":2130,"otype1_latest_pop":0,"otype2":"resource","otype2_part_pop":98,"otype2_total_pop":141,"otype2_earliest_pop":0,"otype2_latest_pop":3,"viatype":"Created_complete","ABCardinalityMin":1,"ABCardinalityMax":1,"BACardinalityMin":1,"BACardinalityMax":81,"id":37},{"otype1":"offer","otype1_part_pop":233,"otype1_total_pop":2130,"otype1_earliest_pop":0,"otype1_latest_pop":233,"otype2":"resource","otype2_part_pop":35,"otype2_total_pop":141,"otype2_earliest_pop":0,"otype2_latest_pop":4,"viatype":"Refused_complete","ABCardinalityMin":1,"ABCardinalityMax":1,"BACardinalityMin":1,"BACardinalityMax":28,"id":38},{"otype1":"offer","otype1_part_pop":1173,"otype1_total_pop":2130,"otype1_earliest_pop":0,"otype1_latest_pop":1,"otype2":"resource","otype2_part_pop":36,"otype2_total_pop":141,"otype2_earliest_pop":1,"otype2_latest_pop":9,"viatype":"Returned_complete","ABCardinalityMin":1,"ABCardinalityMax":1,"BACardinalityMin":1,"BACardinalityMax":122,"id":39},{"otype1":"offer","otype1_part_pop":1967,"otype1_total_pop":2130,"otype1_earliest_pop":0,"otype1_latest_pop":2,"otype2":"resource","otype2_part_pop":96,"otype2_total_pop":141,"otype2_earliest_pop":1,"otype2_latest_pop":8,"viatype":"Sent (mail and online)_complete","ABCardinalityMin":1,"ABCardinalityMax":1,"BACardinalityMin":1,"BACardinalityMax":81,"id":40},{"otype1":"offer","otype1_part_pop":108,"otype1_total_pop":2130,"otype1_earliest_pop":0,"otype1_latest_pop":1,"otype2":"resource","otype2_part_pop":45,"otype2_total_pop":141,"otype2_earliest_pop":0,"otype2_latest_pop":7,"viatype":"Sent (online only)_complete","ABCardinalityMin":1,"ABCardinalityMax":1,"BACardinalityMin":1,"BACardinalityMax":11,"id":41},{"otype1":"resource","otype1_part_pop":3,"otype1_total_pop":141,"otype1_earliest_pop":2,"otype1_latest_pop":2,"otype2":"workflow","otype2_part_pop":14,"otype2_total_pop":2037,"otype2_earliest_pop":14,"otype2_latest_pop":14,"viatype":"Assess potential fraud_complete","ABCardinalityMin":3,"ABCardinalityMax":6,"BACardinalityMin":1,"BACardinalityMax":1,"id":42},{"otype1":"resource","otype1_part_pop":19,"otype1_total_pop":141,"otype1_earliest_pop":0,"otype1_latest_pop":1,"otype2":"workflow","otype2_part_pop":20,"otype2_total_pop":2037,"otype2_earliest_pop":20,"otype2_latest_pop":20,"viatype":"Call after offers_complete","ABCardinalityMin":1,"ABCardinalityMax":2,"BACardinalityMin":1,"BACardinalityMax":1,"id":43},{"otype1":"resource","otype1_part_pop":55,"otype1_total_pop":141,"otype1_earliest_pop":0,"otype1_latest_pop":1,"otype2":"workflow","otype2_part_pop":140,"otype2_total_pop":2037,"otype2_earliest_pop":140,"otype2_latest_pop":140,"viatype":"Call incomplete files_complete","ABCardinalityMin":1,"ABCardinalityMax":9,"BACardinalityMin":1,"BACardinalityMax":1,"id":44},{"otype1":"resource","otype1_part_pop":93,"otype1_total_pop":141,"otype1_earliest_pop":0,"otype1_latest_pop":0,"otype2":"workflow","otype2_part_pop":941,"otype2_total_pop":2037,"otype2_earliest_pop":941,"otype2_latest_pop":941,"viatype":"Complete application_complete","ABCardinalityMin":1,"ABCardinalityMax":49,"BACardinalityMin":1,"BACardinalityMax":1,"id":45},{"otype1":"resource","otype1_part_pop":36,"otype1_total_pop":141,"otype1_earliest_pop":6,"otype1_latest_pop":0,"otype2":"workflow","otype2_part_pop":164,"otype2_total_pop":2037,"otype2_earliest_pop":164,"otype2_latest_pop":164,"viatype":"Handle leads_complete","ABCardinalityMin":1,"ABCardinalityMax":22,"BACardinalityMin":1,"BACardinalityMax":1,"id":46},{"otype1":"resource","otype1_part_pop":40,"otype1_total_pop":141,"otype1_earliest_pop":2,"otype1_latest_pop":1,"otype2":"workflow","otype2_part_pop":758,"otype2_total_pop":2037,"otype2_earliest_pop":758,"otype2_latest_pop":758,"viatype":"Validate application_complete","ABCardinalityMin":1,"ABCardinalityMax":94,"BACardinalityMin":1,"BACardinalityMax":1,"id":47}];
+            var aggSchemaData = [{"id":"agg_application_offer","from":"application","to":"offer","label":"7 Event Types\n0..7 : 1..1","viatype":"7 Event Types","ABCardinalityMin":0,"ABCardinalityMax":7,"BACardinalityMin":1,"BACardinalityMax":1,"otype1":"application","otype2":"offer","otype1_total_pop":1575,"otype2_total_pop":2130,"otype1_part_pop":1575,"otype2_part_pop":2130,"child_ids":[0,1,2,3,4,5,6]},{"id":"agg_application_resource","from":"application","to":"resource","label":"22 Event Types\n1..6 : 1..994","viatype":"22 Event Types","ABCardinalityMin":1,"ABCardinalityMax":6,"BACardinalityMin":1,"BACardinalityMax":994,"otype1":"application","otype2":"resource","otype1_total_pop":1575,"otype2_total_pop":141,"otype1_part_pop":1575,"otype2_part_pop":128,"child_ids":[7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28]},{"id":"agg_application_workflow","from":"application","to":"workflow","label":"6 Event Types\n1..5 : 1..1","viatype":"6 Event Types","ABCardinalityMin":1,"ABCardinalityMax":5,"BACardinalityMin":1,"BACardinalityMax":1,"otype1":"application","otype2":"workflow","otype1_total_pop":1575,"otype2_total_pop":2037,"otype1_part_pop":941,"otype2_part_pop":941,"child_ids":[29,30,31,32,33,34]},{"id":"agg_offer_resource","from":"offer","to":"resource","label":"7 Event Types\n1..1 : 0..495","viatype":"7 Event Types","ABCardinalityMin":1,"ABCardinalityMax":1,"BACardinalityMin":0,"BACardinalityMax":495,"otype1":"offer","otype2":"resource","otype1_total_pop":2130,"otype2_total_pop":141,"otype1_part_pop":2130,"otype2_part_pop":128,"child_ids":[35,36,37,38,39,40,41]},{"id":"agg_resource_workflow","from":"resource","to":"workflow","label":"6 Event Types\n1..94 : 1..1","viatype":"6 Event Types","ABCardinalityMin":1,"ABCardinalityMax":94,"BACardinalityMin":1,"BACardinalityMax":1,"otype1":"resource","otype2":"workflow","otype1_total_pop":141,"otype2_total_pop":2037,"otype1_part_pop":93,"otype2_part_pop":941,"child_ids":[42,43,44,45,46,47]}];
+            var isSidebarOpen = true;
+var currentTableData = [];
+var currentTableTitle = "";
+var sortState = { column: null, direction: 'asc' };
+
+// Toggle View State
+var isAggregated = false;
+
+// ---------------------------------------------------------
+// Toggle Logic (UI)
+// ---------------------------------------------------------
+
+function toggleSidebar() {
+    var sidebar = document.getElementById('sidebar');
+    sidebar.classList.toggle('collapsed');
+    isSidebarOpen = !isSidebarOpen;
+}
+
+function toggleViewMode() {
+    isAggregated = document.getElementById('view-toggle').checked;
+    var statusText = document.getElementById('view-status-text');
+    
+    if (isAggregated) {
+        statusText.textContent = "Aggregated View (Merged Edges)";
+        renderAggregatedGraph();
+    } else {
+        statusText.textContent = "Detailed View (All Events)";
+        renderDetailedGraph();
+    }
+}
+
+// ---------------------------------------------------------
+// Graph Rendering
+// ---------------------------------------------------------
+
+function formatCardinality(minVal, maxVal) {
+    var minCard = Number.isFinite(Number(minVal)) ? Number(minVal) : 0;
+    var maxCard = Number.isFinite(Number(maxVal)) ? Number(maxVal) : 0;
+    return minCard + '..' + maxCard;
+}
+
+function getDetailedEdges() {
+    // Generate Vis.js edge objects from detailed schemaData
+    return schemaData.map(row => {
+        var abCard = formatCardinality(row.ABCardinalityMin, row.ABCardinalityMax);
+        var baCard = formatCardinality(row.BACardinalityMin, row.BACardinalityMax);
+        return {
+            id: String(row.id),
+            from: row.otype1,
+            to: row.otype2,
+            label: row.viatype + '\n' + abCard + ' : ' + baCard,
+            color: { color: '#5f6368', highlight: '#d93025' },
+            font: { align: 'horizontal', size: 14, background: '#fafafa', strokeWidth: 1, strokeColor: '#cccccc' },
+            width: 1.5,
+            arrowStrikethrough: false
+        };
+    });
+}
+
+function getAggregatedEdges() {
+    // Use the pre-calculated aggregation data from Python
+    return aggSchemaData.map(row => {
+        return {
+            id: row.id,
+            from: row.from,
+            to: row.to,
+            label: row.label,
+            color: { color: '#1a73e8', highlight: '#174ea6' }, // Bluer to signify aggregation
+            width: 3, // Thicker
+            font: { align: 'horizontal', size: 14, background: '#e8f0fe', strokeWidth: 1, strokeColor: '#1a73e8' },
+            arrowStrikethrough: false
+        };
+    });
+}
+
+function renderDetailedGraph() {
+    if (typeof network === 'undefined') return;
+    var edges = getDetailedEdges();
+    network.body.data.edges.clear();
+    network.body.data.edges.add(edges);
+}
+
+function renderAggregatedGraph() {
+    if (typeof network === 'undefined') return;
+    var edges = getAggregatedEdges();
+    network.body.data.edges.clear();
+    network.body.data.edges.add(edges);
+}
+
+
+// ---------------------------------------------------------
+// Resizer Logic
+// ---------------------------------------------------------
+
+var resizer = document.getElementById('resizer');
+var sidebar = document.getElementById('sidebar');
+var isResizing = false;
+
+if (resizer) {
+    resizer.addEventListener('mousedown', function(e) {
+        isResizing = true;
+        e.preventDefault();
+        document.addEventListener('mousemove', handleMouseMove);
+        document.addEventListener('mouseup', stopResize);
+        sidebar.style.transition = 'none';
+    });
+}
+
+function handleMouseMove(e) {
+    if (!isResizing) return;
+    var newWidth = window.innerWidth - e.clientX;
+    if (newWidth > 200 && newWidth < (window.innerWidth - 50)) {
+        sidebar.style.width = newWidth + 'px';
+    }
+}
+
+function stopResize() {
+    isResizing = false;
+    document.removeEventListener('mousemove', handleMouseMove);
+    document.removeEventListener('mouseup', stopResize);
+    sidebar.style.transition = 'transform 0.3s ease-in-out';
+}
+
+// ---------------------------------------------------------
+// Table & Interaction Logic
+// ---------------------------------------------------------
+
+function initEventList() {
+    var events = new Set(schemaData.map(row => row.viatype));
+    var listContainer = document.getElementById('event-list');
+    
+    Array.from(events).sort().forEach(evt => {
+        var chip = document.createElement('div');
+        chip.className = 'event-chip';
+        chip.textContent = evt;
+        chip.onclick = function() {
+            var edges = schemaData.filter(row => row.viatype === evt);
+            renderTable('Event: ' + evt, edges);
+        };
+        listContainer.appendChild(chip);
+    });
+}
+
+function getEdgesForNode(nodeId) {
+    // Always return detailed rows for the table, regardless of view mode
+    return schemaData.filter(row => row.otype1 === nodeId || row.otype2 === nodeId);
+}
+
+function getEdgeDataById(edgeId) {
+    var strId = String(edgeId);
+    
+    // Check if it's an aggregated edge (starts with 'agg_')
+    if (strId.startsWith('agg_')) {
+        var aggRow = aggSchemaData.find(row => row.id === strId);
+        if (aggRow && aggRow.child_ids) {
+            // Find all detailed rows that made up this aggregate
+            // Convert child_ids to strings for safe comparison
+            var childIds = aggRow.child_ids.map(String);
+            var detailedRows = schemaData.filter(r => childIds.includes(String(r.id)));
+            return { isAgg: true, rows: detailedRows };
+        }
+        return null;
+    } 
+    else {
+        // Detailed edge
+        var row = schemaData.find(row => String(row.id) === strId);
+        return row ? { isAgg: false, rows: [row] } : null;
+    }
+}
+
+function handleSort(column) {
+    if (sortState.column === column) {
+        sortState.direction = sortState.direction === 'asc' ? 'desc' : 'asc';
+    } else {
+        sortState.column = column;
+        sortState.direction = 'asc';
+    }
+    updateTableUI();
+}
+
+function updateTableUI() {
+    var titleSpan = document.getElementById('details-title');
+    var thead = document.getElementById('table-head');
+    var tbody = document.getElementById('table-body');
+    var emptyState = document.getElementById('empty-state');
+    
+    titleSpan.textContent = currentTableTitle;
+    tbody.innerHTML = '';
+    emptyState.style.display = 'none';
+    
+    var rows = [...currentTableData];
+    if (sortState.column) {
+        rows.sort((a, b) => {
+            var valA = '', valB = '';
+            if (sortState.column === 'event') { valA = a.viatype; valB = b.viatype; }
+            if (sortState.column === 'source') { valA = a.otype1; valB = b.otype1; }
+            if (sortState.column === 'target') { valA = a.otype2; valB = b.otype2; }
+            
+            if (valA < valB) return sortState.direction === 'asc' ? -1 : 1;
+            if (valA > valB) return sortState.direction === 'asc' ? 1 : -1;
+            return 0;
+        });
+    }
+
+    var getSortIcon = (col) => {
+        if (sortState.column !== col) return '';
+        return sortState.direction === 'asc' ? ' ▲' : ' ▼';
+    };
+    
+    thead.innerHTML = `
+        <tr>
+            <th style="width: 15%" class="col-left sortable" onclick="handleSort('event')">
+                Event<span class="sort-icon">${getSortIcon('event')}</span>
+            </th>
+            <th style="width: 27.5%" class="col-right sortable" onclick="handleSort('source')">
+                Source<span class="sort-icon">${getSortIcon('source')}</span>
+            </th>
+            <th style="width: 30%" class="col-center">Card.</th>
+            <th style="width: 27.5%" class="col-left sortable" onclick="handleSort('target')">
+                Target<span class="sort-icon">${getSortIcon('target')}</span>
+            </th>
+        </tr>
+    `;
+    
+    rows.forEach(row => {
+        var tr = document.createElement('tr');
+        var abCard = formatCardinality(row.ABCardinalityMin, row.ABCardinalityMax);
+        var baCard = formatCardinality(row.BACardinalityMin, row.BACardinalityMax);
+        var srcTotal = row.otype1_total_pop || '?';
+        var srcText = row.otype1_part_pop + '/' + srcTotal;
+        var srcEarliest = (row.otype1_earliest_pop ?? 0) + '/' + srcTotal;
+        var srcLatest = (row.otype1_latest_pop ?? 0) + '/' + srcTotal;
+        var tgtTotal = row.otype2_total_pop || '?';
+        var tgtText = row.otype2_part_pop + '/' + tgtTotal;
+        var tgtEarliest = (row.otype2_earliest_pop ?? 0) + '/' + tgtTotal;
+        var tgtLatest = (row.otype2_latest_pop ?? 0) + '/' + tgtTotal;
+
+        tr.innerHTML = `
+            <td class="event-badge">${row.viatype}</td>
+            <td style="text-align: right;">
+                <div style="font-weight: 500;">${row.otype1}</div> 
+                <span class="pop-badge" style="text-align: right;">Participation: ${srcText}</span>
+                <span class="pop-badge" style="text-align: right;">Earliest: ${srcEarliest}</span>
+                <span class="pop-badge" style="text-align: right;">Latest: ${srcLatest}</span>
+            </td>
+            <td>
+                <div class="card-badge-container">
+                    <div class="card-badge align-st" title="Source to Target">
+                        <span class="card-arrow">S→T</span>
+                        <span class="card-val">${abCard}</span>
+                    </div>
+                    <div class="card-badge align-ts" title="Target to Source">
+                        <span class="card-arrow">T→S</span>
+                        <span class="card-val">${baCard}</span>
+                    </div>
+                </div>
+            </td>
+            <td style="text-align: left;">
+                <div style="font-weight: 500;">${row.otype2}</div> 
+                <span class="pop-badge">Participation: ${tgtText}</span>
+                <span class="pop-badge">Earliest: ${tgtEarliest}</span>
+                <span class="pop-badge">Latest: ${tgtLatest}</span>
+            </td>
+        `;
+        tbody.appendChild(tr);
+    });
+}
+
+function renderTable(title, rows) {
+    currentTableData = rows;
+    currentTableTitle = title;
+    sortState = { column: null, direction: 'asc' };
+    updateTableUI();
+    
+    if (sidebar.classList.contains('collapsed')) {
+        sidebar.classList.remove('collapsed');
+        isSidebarOpen = true;
+    }
+}
+
+// ---------------------------------------------------------
+// Init
+// ---------------------------------------------------------
+
+var checkNetwork = setInterval(function() {
+    if (typeof network !== 'undefined') {
+        clearInterval(checkNetwork);
+        
+        initEventList();
+        
+        // Initial setup - default to detailed view
+        renderDetailedGraph();
+        
+        network.on("click", function (params) {
+            if (params.nodes.length > 0) {
+                var nodeId = params.nodes[0];
+                var edges = getEdgesForNode(nodeId);
+                renderTable('Object: ' + nodeId, edges);
+            } 
+            else if (params.edges.length > 0) {
+                var edgeId = params.edges[0];
+                var data = getEdgeDataById(edgeId);
+                if (data) {
+                    var title = data.isAgg ? "Aggregated Relationships" : "Relationship Detail";
+                    renderTable(title, data.rows);
+                }
+            } 
+        });
+    }
+}, 200);
+        </script>
+        
+</body>
+</html>

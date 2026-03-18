@@ -1,0 +1,19 @@
+{
+    "duckdb.databases": [
+        {
+            "alias": "log_vkg",
+            "type": "file",
+            "path": "input/data/log_vkg.duckdb",
+            "readOnly": true,
+            "attached": true
+        }
+    ],
+    "duckdb.defaultDatabase": "log_vkg",
+    "workbench.editorAssociations": {
+        "*.copilotmd": "vscode.markdown.preview.editor",
+        "*.parquet": "duckdb.dataFileViewer",
+        "*.csv": "duckdb.dataFileViewer",
+        "*.tsv": "duckdb.dataFileViewer"
+    },
+    "sqltools.useNodeRuntime": true
+}

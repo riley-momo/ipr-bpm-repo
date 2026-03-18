@@ -1,0 +1,929 @@
+<html>
+    <head>
+        <meta charset="utf-8">
+        
+            <script src="lib/bindings/utils.js"></script>
+            <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.2/dist/dist/vis-network.min.css" integrity="sha512-WgxfT5LWjfszlPHXRmBWHkV2eceiWTOBvrKCNbdgDYTHrT2AeLCGbF4sZlZw3UMN3WtL0tGUoIAKsu8mllg/XA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.2/dist/vis-network.min.js" integrity="sha512-LnvoEWDFrqGHlHmDD2101OrLcbsfkrzoSpvtSQtxK3RMnRV0eOkhhBN2dXHKRrUU8p2DGRTk35n4O8nWSVe1mQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+            
+        
+<center>
+<h1></h1>
+</center>
+
+<!-- <link rel="stylesheet" href="../node_modules/vis/dist/vis.min.css" type="text/css" />
+<script type="text/javascript" src="../node_modules/vis/dist/vis.js"> </script>-->
+        <link
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/css/bootstrap.min.css"
+          rel="stylesheet"
+          integrity="sha384-eOJMYsd53ii+scO/bJGFsiCZc+5NDVN2yr8+0RDqr0Ql0h+rP48ckxlpbzKgwra6"
+          crossorigin="anonymous"
+        />
+        <script
+          src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/js/bootstrap.bundle.min.js"
+          integrity="sha384-JEW9xMcG8R+pH31jmWH6WWP0WintQrMb4s7ZOdauHnUtxwoG2vI5DkLtS3qm9Ekf"
+          crossorigin="anonymous"
+        ></script>
+
+
+        <center>
+          <h1></h1>
+        </center>
+        <style type="text/css">
+
+             #mynetwork {
+                 width: 100%;
+                 height: 100vh;
+                 background-color: #f0f2f5;
+                 border: 1px solid lightgray;
+                 position: relative;
+                 float: left;
+             }
+
+             
+
+             
+
+             
+        </style>
+    </head>
+
+
+    <body>
+        <div class="card" style="width: 100%">
+            
+            
+            <div id="mynetwork" class="card-body"></div>
+        </div>
+
+        
+        
+
+        <script type="text/javascript">
+
+              // initialize global variables.
+              var edges;
+              var nodes;
+              var allNodes;
+              var allEdges;
+              var nodeColors;
+              var originalNodes;
+              var network;
+              var container;
+              var options, data;
+              var filter = {
+                  item : '',
+                  property : '',
+                  value : []
+              };
+
+              
+
+              
+
+              // This method is responsible for drawing the graph, returns the drawn network
+              function drawGraph() {
+                  var container = document.getElementById('mynetwork');
+
+                  
+
+                  // parsing and collecting nodes and edges from the python
+                  nodes = new vis.DataSet([{"borderWidth": 2, "font": {"color": "#333"}, "group": "event", "id": "event::confirm order", "label": "Activity\nconfirm order", "margin": 14, "physics": true, "shadow": true, "shape": "ellipse", "title": "Activity: confirm order", "x": -750.0, "y": 170}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "event", "id": "event::create package", "label": "Activity\ncreate package", "margin": 14, "physics": true, "shadow": true, "shape": "ellipse", "title": "Activity: create package", "x": -600.0, "y": 170}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "event", "id": "event::failed delivery", "label": "Activity\nfailed delivery", "margin": 14, "physics": true, "shadow": true, "shape": "ellipse", "title": "Activity: failed delivery", "x": -450.0, "y": 170}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "event", "id": "event::item out of stock", "label": "Activity\nitem out of stock", "margin": 14, "physics": true, "shadow": true, "shape": "ellipse", "title": "Activity: item out of stock", "x": -300.0, "y": 170}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "event", "id": "event::package delivered", "label": "Activity\npackage delivered", "margin": 14, "physics": true, "shadow": true, "shape": "ellipse", "title": "Activity: package delivered", "x": -150.0, "y": 170}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "event", "id": "event::pay order", "label": "Activity\npay order", "margin": 14, "physics": true, "shadow": true, "shape": "ellipse", "title": "Activity: pay order", "x": 0.0, "y": 170}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "event", "id": "event::payment reminder", "label": "Activity\npayment reminder", "margin": 14, "physics": true, "shadow": true, "shape": "ellipse", "title": "Activity: payment reminder", "x": 150.0, "y": 170}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "event", "id": "event::pick item", "label": "Activity\npick item", "margin": 14, "physics": true, "shadow": true, "shape": "ellipse", "title": "Activity: pick item", "x": 300.0, "y": 170}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "event", "id": "event::place order", "label": "Activity\nplace order", "margin": 14, "physics": true, "shadow": true, "shape": "ellipse", "title": "Activity: place order", "x": 450.0, "y": 170}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "event", "id": "event::reorder item", "label": "Activity\nreorder item", "margin": 14, "physics": true, "shadow": true, "shape": "ellipse", "title": "Activity: reorder item", "x": 600.0, "y": 170}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "event", "id": "event::send package", "label": "Activity\nsend package", "margin": 14, "physics": true, "shadow": true, "shape": "ellipse", "title": "Activity: send package", "x": 750.0, "y": 170}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::confirm order::customers", "label": "Role_CO_C", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_CO_C\u003cbr\u003eActivity: confirm order\u003cbr\u003eObject Type: customers\u003cbr\u003eParticipation: 15/15\u003cbr\u003eEarliest: 0/15\u003cbr\u003eLatest: 15/15\u003cbr\u003eEvents per Object: 103..152\u003cbr\u003eObjects per Event: 1..1", "x": -2925.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::confirm order::customers", "label": "Earliest\n0/15", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_CO_C\u003cbr\u003eEarliest Participants: 0/15", "x": -2971.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::confirm order::customers", "label": "Latest\n15/15", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_CO_C\u003cbr\u003eLatest Participants: 15/15", "x": -2879.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::confirm order::employees", "label": "Role_CO_E", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_CO_E\u003cbr\u003eActivity: confirm order\u003cbr\u003eObject Type: employees\u003cbr\u003eParticipation: 5/18\u003cbr\u003eEarliest: 5/5\u003cbr\u003eLatest: 5/5\u003cbr\u003eEvents per Object: 0..513\u003cbr\u003eObjects per Event: 1..1", "x": -2775.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::confirm order::employees", "label": "Earliest\n5/5", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_CO_E\u003cbr\u003eEarliest Participants: 5/5", "x": -2821.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::confirm order::employees", "label": "Latest\n5/5", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_CO_E\u003cbr\u003eLatest Participants: 5/5", "x": -2729.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::confirm order::items", "label": "Role_CO_I", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_CO_I\u003cbr\u003eActivity: confirm order\u003cbr\u003eObject Type: items\u003cbr\u003eParticipation: 7659/7659\u003cbr\u003eEarliest: 0/7659\u003cbr\u003eLatest: 0/7659\u003cbr\u003eEvents per Object: 1..1\u003cbr\u003eObjects per Event: 1..16", "x": -2625.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::confirm order::items", "label": "Earliest\n0/7659", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_CO_I\u003cbr\u003eEarliest Participants: 0/7659", "x": -2671.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::confirm order::items", "label": "Latest\n0/7659", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_CO_I\u003cbr\u003eLatest Participants: 0/7659", "x": -2579.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::confirm order::orders", "label": "Role_CO_O", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_CO_O\u003cbr\u003eActivity: confirm order\u003cbr\u003eObject Type: orders\u003cbr\u003eParticipation: 2000/2000\u003cbr\u003eEarliest: 0/2000\u003cbr\u003eLatest: 0/2000\u003cbr\u003eEvents per Object: 1..1\u003cbr\u003eObjects per Event: 1..1", "x": -2475.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::confirm order::orders", "label": "Earliest\n0/2000", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_CO_O\u003cbr\u003eEarliest Participants: 0/2000", "x": -2521.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::confirm order::orders", "label": "Latest\n0/2000", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_CO_O\u003cbr\u003eLatest Participants: 0/2000", "x": -2429.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::confirm order::products", "label": "Role_CO_P", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_CO_P\u003cbr\u003eActivity: confirm order\u003cbr\u003eObject Type: products\u003cbr\u003eParticipation: 20/20\u003cbr\u003eEarliest: 0/20\u003cbr\u003eLatest: 0/20\u003cbr\u003eEvents per Object: 313..391\u003cbr\u003eObjects per Event: 1..11", "x": -2325.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::confirm order::products", "label": "Earliest\n0/20", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_CO_P\u003cbr\u003eEarliest Participants: 0/20", "x": -2371.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::confirm order::products", "label": "Latest\n0/20", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_CO_P\u003cbr\u003eLatest Participants: 0/20", "x": -2279.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::create package::employees", "label": "Role_CP_E", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_CP_E\u003cbr\u003eActivity: create package\u003cbr\u003eObject Type: employees\u003cbr\u003eParticipation: 7/18\u003cbr\u003eEarliest: 0/7\u003cbr\u003eLatest: 5/7\u003cbr\u003eEvents per Object: 0..177\u003cbr\u003eObjects per Event: 1..1", "x": -2175.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::create package::employees", "label": "Earliest\n0/7", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_CP_E\u003cbr\u003eEarliest Participants: 0/7", "x": -2221.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::create package::employees", "label": "Latest\n5/7", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_CP_E\u003cbr\u003eLatest Participants: 5/7", "x": -2129.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::create package::items", "label": "Role_CP_I", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_CP_I\u003cbr\u003eActivity: create package\u003cbr\u003eObject Type: items\u003cbr\u003eParticipation: 7659/7659\u003cbr\u003eEarliest: 0/7659\u003cbr\u003eLatest: 0/7659\u003cbr\u003eEvents per Object: 1..1\u003cbr\u003eObjects per Event: 1..20", "x": -2025.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::create package::items", "label": "Earliest\n0/7659", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_CP_I\u003cbr\u003eEarliest Participants: 0/7659", "x": -2071.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::create package::items", "label": "Latest\n0/7659", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_CP_I\u003cbr\u003eLatest Participants: 0/7659", "x": -1979.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::create package::packages", "label": "Role_CP_P", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_CP_P\u003cbr\u003eActivity: create package\u003cbr\u003eObject Type: packages\u003cbr\u003eParticipation: 1128/1128\u003cbr\u003eEarliest: 1128/1128\u003cbr\u003eLatest: 0/1128\u003cbr\u003eEvents per Object: 1..1\u003cbr\u003eObjects per Event: 1..1", "x": -1875.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::create package::packages", "label": "Earliest\n1128/1128", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_CP_P\u003cbr\u003eEarliest Participants: 1128/1128", "x": -1921.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::create package::packages", "label": "Latest\n0/1128", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_CP_P\u003cbr\u003eLatest Participants: 0/1128", "x": -1829.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::create package::products", "label": "Role_CP_P", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_CP_P\u003cbr\u003eActivity: create package\u003cbr\u003eObject Type: products\u003cbr\u003eParticipation: 20/20\u003cbr\u003eEarliest: 0/20\u003cbr\u003eLatest: 0/20\u003cbr\u003eEvents per Object: 286..352\u003cbr\u003eObjects per Event: 1..14", "x": -1725.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::create package::products", "label": "Earliest\n0/20", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_CP_P\u003cbr\u003eEarliest Participants: 0/20", "x": -1771.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::create package::products", "label": "Latest\n0/20", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_CP_P\u003cbr\u003eLatest Participants: 0/20", "x": -1679.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::failed delivery::employees", "label": "Role_FD_E", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_FD_E\u003cbr\u003eActivity: failed delivery\u003cbr\u003eObject Type: employees\u003cbr\u003eParticipation: 6/18\u003cbr\u003eEarliest: 0/6\u003cbr\u003eLatest: 0/6\u003cbr\u003eEvents per Object: 0..67\u003cbr\u003eObjects per Event: 1..1", "x": -1575.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::failed delivery::employees", "label": "Earliest\n0/6", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_FD_E\u003cbr\u003eEarliest Participants: 0/6", "x": -1621.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::failed delivery::employees", "label": "Latest\n0/6", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_FD_E\u003cbr\u003eLatest Participants: 0/6", "x": -1529.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::failed delivery::items", "label": "Role_FD_I", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_FD_I\u003cbr\u003eActivity: failed delivery\u003cbr\u003eObject Type: items\u003cbr\u003eParticipation: 1366/7659\u003cbr\u003eEarliest: 0/1366\u003cbr\u003eLatest: 0/1366\u003cbr\u003eEvents per Object: 0..7\u003cbr\u003eObjects per Event: 1..20", "x": -1425.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::failed delivery::items", "label": "Earliest\n0/1366", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_FD_I\u003cbr\u003eEarliest Participants: 0/1366", "x": -1471.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::failed delivery::items", "label": "Latest\n0/1366", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_FD_I\u003cbr\u003eLatest Participants: 0/1366", "x": -1379.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::failed delivery::packages", "label": "Role_FD_P", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_FD_P\u003cbr\u003eActivity: failed delivery\u003cbr\u003eObject Type: packages\u003cbr\u003eParticipation: 214/1128\u003cbr\u003eEarliest: 0/214\u003cbr\u003eLatest: 0/214\u003cbr\u003eEvents per Object: 0..7\u003cbr\u003eObjects per Event: 1..1", "x": -1275.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::failed delivery::packages", "label": "Earliest\n0/214", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_FD_P\u003cbr\u003eEarliest Participants: 0/214", "x": -1321.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::failed delivery::packages", "label": "Latest\n0/214", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_FD_P\u003cbr\u003eLatest Participants: 0/214", "x": -1229.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::failed delivery::products", "label": "Role_FD_P", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_FD_P\u003cbr\u003eActivity: failed delivery\u003cbr\u003eObject Type: products\u003cbr\u003eParticipation: 20/20\u003cbr\u003eEarliest: 0/20\u003cbr\u003eLatest: 0/20\u003cbr\u003eEvents per Object: 67..112\u003cbr\u003eObjects per Event: 1..14", "x": -1125.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::failed delivery::products", "label": "Earliest\n0/20", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_FD_P\u003cbr\u003eEarliest Participants: 0/20", "x": -1171.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::failed delivery::products", "label": "Latest\n0/20", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_FD_P\u003cbr\u003eLatest Participants: 0/20", "x": -1079.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::item out of stock::employees", "label": "Role_IO_E", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_IO_E\u003cbr\u003eActivity: item out of stock\u003cbr\u003eObject Type: employees\u003cbr\u003eParticipation: 7/18\u003cbr\u003eEarliest: 0/7\u003cbr\u003eLatest: 0/7\u003cbr\u003eEvents per Object: 0..240\u003cbr\u003eObjects per Event: 1..1", "x": -975.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::item out of stock::employees", "label": "Earliest\n0/7", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_IO_E\u003cbr\u003eEarliest Participants: 0/7", "x": -1021.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::item out of stock::employees", "label": "Latest\n0/7", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_IO_E\u003cbr\u003eLatest Participants: 0/7", "x": -929.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::item out of stock::items", "label": "Role_IO_I", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_IO_I\u003cbr\u003eActivity: item out of stock\u003cbr\u003eObject Type: items\u003cbr\u003eParticipation: 1544/7659\u003cbr\u003eEarliest: 0/1544\u003cbr\u003eLatest: 0/1544\u003cbr\u003eEvents per Object: 0..1\u003cbr\u003eObjects per Event: 1..1", "x": -825.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::item out of stock::items", "label": "Earliest\n0/1544", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_IO_I\u003cbr\u003eEarliest Participants: 0/1544", "x": -871.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::item out of stock::items", "label": "Latest\n0/1544", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_IO_I\u003cbr\u003eLatest Participants: 0/1544", "x": -779.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::item out of stock::products", "label": "Role_IO_P", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_IO_P\u003cbr\u003eActivity: item out of stock\u003cbr\u003eObject Type: products\u003cbr\u003eParticipation: 20/20\u003cbr\u003eEarliest: 0/20\u003cbr\u003eLatest: 0/20\u003cbr\u003eEvents per Object: 61..103\u003cbr\u003eObjects per Event: 1..1", "x": -675.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::item out of stock::products", "label": "Earliest\n0/20", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_IO_P\u003cbr\u003eEarliest Participants: 0/20", "x": -721.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::item out of stock::products", "label": "Latest\n0/20", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_IO_P\u003cbr\u003eLatest Participants: 0/20", "x": -629.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::package delivered::employees", "label": "Role_PD_E", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_PD_E\u003cbr\u003eActivity: package delivered\u003cbr\u003eObject Type: employees\u003cbr\u003eParticipation: 6/18\u003cbr\u003eEarliest: 0/6\u003cbr\u003eLatest: 6/6\u003cbr\u003eEvents per Object: 0..208\u003cbr\u003eObjects per Event: 1..1", "x": -525.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::package delivered::employees", "label": "Earliest\n0/6", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_PD_E\u003cbr\u003eEarliest Participants: 0/6", "x": -571.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::package delivered::employees", "label": "Latest\n6/6", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_PD_E\u003cbr\u003eLatest Participants: 6/6", "x": -479.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::package delivered::items", "label": "Role_PD_I", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_PD_I\u003cbr\u003eActivity: package delivered\u003cbr\u003eObject Type: items\u003cbr\u003eParticipation: 7659/7659\u003cbr\u003eEarliest: 0/7659\u003cbr\u003eLatest: 3381/7659\u003cbr\u003eEvents per Object: 1..1\u003cbr\u003eObjects per Event: 1..20", "x": -375.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::package delivered::items", "label": "Earliest\n0/7659", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_PD_I\u003cbr\u003eEarliest Participants: 0/7659", "x": -421.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::package delivered::items", "label": "Latest\n3381/7659", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_PD_I\u003cbr\u003eLatest Participants: 3381/7659", "x": -329.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::package delivered::packages", "label": "Role_PD_P", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_PD_P\u003cbr\u003eActivity: package delivered\u003cbr\u003eObject Type: packages\u003cbr\u003eParticipation: 1128/1128\u003cbr\u003eEarliest: 0/1128\u003cbr\u003eLatest: 1128/1128\u003cbr\u003eEvents per Object: 1..1\u003cbr\u003eObjects per Event: 1..1", "x": -225.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::package delivered::packages", "label": "Earliest\n0/1128", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_PD_P\u003cbr\u003eEarliest Participants: 0/1128", "x": -271.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::package delivered::packages", "label": "Latest\n1128/1128", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_PD_P\u003cbr\u003eLatest Participants: 1128/1128", "x": -179.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::package delivered::products", "label": "Role_PD_P", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_PD_P\u003cbr\u003eActivity: package delivered\u003cbr\u003eObject Type: products\u003cbr\u003eParticipation: 20/20\u003cbr\u003eEarliest: 0/20\u003cbr\u003eLatest: 10/20\u003cbr\u003eEvents per Object: 286..352\u003cbr\u003eObjects per Event: 1..14", "x": -75.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::package delivered::products", "label": "Earliest\n0/20", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_PD_P\u003cbr\u003eEarliest Participants: 0/20", "x": -121.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::package delivered::products", "label": "Latest\n10/20", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_PD_P\u003cbr\u003eLatest Participants: 10/20", "x": -29.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::pay order::items", "label": "Role_PO_I", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_PO_I\u003cbr\u003eActivity: pay order\u003cbr\u003eObject Type: items\u003cbr\u003eParticipation: 7659/7659\u003cbr\u003eEarliest: 0/7659\u003cbr\u003eLatest: 4278/7659\u003cbr\u003eEvents per Object: 1..1\u003cbr\u003eObjects per Event: 1..16", "x": 75.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::pay order::items", "label": "Earliest\n0/7659", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_PO_I\u003cbr\u003eEarliest Participants: 0/7659", "x": 29.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::pay order::items", "label": "Latest\n4278/7659", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_PO_I\u003cbr\u003eLatest Participants: 4278/7659", "x": 121.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::pay order::orders", "label": "Role_PO_O", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_PO_O\u003cbr\u003eActivity: pay order\u003cbr\u003eObject Type: orders\u003cbr\u003eParticipation: 2000/2000\u003cbr\u003eEarliest: 0/2000\u003cbr\u003eLatest: 2000/2000\u003cbr\u003eEvents per Object: 1..1\u003cbr\u003eObjects per Event: 1..1", "x": 225.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::pay order::orders", "label": "Earliest\n0/2000", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_PO_O\u003cbr\u003eEarliest Participants: 0/2000", "x": 179.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::pay order::orders", "label": "Latest\n2000/2000", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_PO_O\u003cbr\u003eLatest Participants: 2000/2000", "x": 271.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::pay order::products", "label": "Role_PO_P", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_PO_P\u003cbr\u003eActivity: pay order\u003cbr\u003eObject Type: products\u003cbr\u003eParticipation: 20/20\u003cbr\u003eEarliest: 0/20\u003cbr\u003eLatest: 10/20\u003cbr\u003eEvents per Object: 313..391\u003cbr\u003eObjects per Event: 1..11", "x": 375.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::pay order::products", "label": "Earliest\n0/20", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_PO_P\u003cbr\u003eEarliest Participants: 0/20", "x": 329.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::pay order::products", "label": "Latest\n10/20", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_PO_P\u003cbr\u003eLatest Participants: 10/20", "x": 421.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::payment reminder::items", "label": "Role_PR_I", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_PR_I\u003cbr\u003eActivity: payment reminder\u003cbr\u003eObject Type: items\u003cbr\u003eParticipation: 1713/7659\u003cbr\u003eEarliest: 0/1713\u003cbr\u003eLatest: 0/1713\u003cbr\u003eEvents per Object: 0..4\u003cbr\u003eObjects per Event: 1..13", "x": 525.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::payment reminder::items", "label": "Earliest\n0/1713", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_PR_I\u003cbr\u003eEarliest Participants: 0/1713", "x": 479.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::payment reminder::items", "label": "Latest\n0/1713", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_PR_I\u003cbr\u003eLatest Participants: 0/1713", "x": 571.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::payment reminder::orders", "label": "Role_PR_O", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_PR_O\u003cbr\u003eActivity: payment reminder\u003cbr\u003eObject Type: orders\u003cbr\u003eParticipation: 443/2000\u003cbr\u003eEarliest: 0/443\u003cbr\u003eLatest: 0/443\u003cbr\u003eEvents per Object: 0..4\u003cbr\u003eObjects per Event: 1..1", "x": 675.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::payment reminder::orders", "label": "Earliest\n0/443", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_PR_O\u003cbr\u003eEarliest Participants: 0/443", "x": 629.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::payment reminder::orders", "label": "Latest\n0/443", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_PR_O\u003cbr\u003eLatest Participants: 0/443", "x": 721.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::payment reminder::products", "label": "Role_PR_P", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_PR_P\u003cbr\u003eActivity: payment reminder\u003cbr\u003eObject Type: products\u003cbr\u003eParticipation: 20/20\u003cbr\u003eEarliest: 0/20\u003cbr\u003eLatest: 0/20\u003cbr\u003eEvents per Object: 82..126\u003cbr\u003eObjects per Event: 1..11", "x": 825.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::payment reminder::products", "label": "Earliest\n0/20", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_PR_P\u003cbr\u003eEarliest Participants: 0/20", "x": 779.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::payment reminder::products", "label": "Latest\n0/20", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_PR_P\u003cbr\u003eLatest Participants: 0/20", "x": 871.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::pick item::employees", "label": "Role_PI_E", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_PI_E\u003cbr\u003eActivity: pick item\u003cbr\u003eObject Type: employees\u003cbr\u003eParticipation: 7/18\u003cbr\u003eEarliest: 7/7\u003cbr\u003eLatest: 0/7\u003cbr\u003eEvents per Object: 0..1172\u003cbr\u003eObjects per Event: 1..1", "x": 975.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::pick item::employees", "label": "Earliest\n7/7", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_PI_E\u003cbr\u003eEarliest Participants: 7/7", "x": 929.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::pick item::employees", "label": "Latest\n0/7", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_PI_E\u003cbr\u003eLatest Participants: 0/7", "x": 1021.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::pick item::items", "label": "Role_PI_I", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_PI_I\u003cbr\u003eActivity: pick item\u003cbr\u003eObject Type: items\u003cbr\u003eParticipation: 7659/7659\u003cbr\u003eEarliest: 0/7659\u003cbr\u003eLatest: 0/7659\u003cbr\u003eEvents per Object: 1..1\u003cbr\u003eObjects per Event: 1..1", "x": 1125.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::pick item::items", "label": "Earliest\n0/7659", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_PI_I\u003cbr\u003eEarliest Participants: 0/7659", "x": 1079.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::pick item::items", "label": "Latest\n0/7659", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_PI_I\u003cbr\u003eLatest Participants: 0/7659", "x": 1171.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::pick item::products", "label": "Role_PI_P", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_PI_P\u003cbr\u003eActivity: pick item\u003cbr\u003eObject Type: products\u003cbr\u003eParticipation: 20/20\u003cbr\u003eEarliest: 0/20\u003cbr\u003eLatest: 0/20\u003cbr\u003eEvents per Object: 343..433\u003cbr\u003eObjects per Event: 1..1", "x": 1275.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::pick item::products", "label": "Earliest\n0/20", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_PI_P\u003cbr\u003eEarliest Participants: 0/20", "x": 1229.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::pick item::products", "label": "Latest\n0/20", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_PI_P\u003cbr\u003eLatest Participants: 0/20", "x": 1321.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::place order::customers", "label": "Role_PO_C", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_PO_C\u003cbr\u003eActivity: place order\u003cbr\u003eObject Type: customers\u003cbr\u003eParticipation: 15/15\u003cbr\u003eEarliest: 15/15\u003cbr\u003eLatest: 0/15\u003cbr\u003eEvents per Object: 103..152\u003cbr\u003eObjects per Event: 1..1", "x": 1425.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::place order::customers", "label": "Earliest\n15/15", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_PO_C\u003cbr\u003eEarliest Participants: 15/15", "x": 1379.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::place order::customers", "label": "Latest\n0/15", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_PO_C\u003cbr\u003eLatest Participants: 0/15", "x": 1471.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::place order::items", "label": "Role_PO_I", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_PO_I\u003cbr\u003eActivity: place order\u003cbr\u003eObject Type: items\u003cbr\u003eParticipation: 7659/7659\u003cbr\u003eEarliest: 7659/7659\u003cbr\u003eLatest: 0/7659\u003cbr\u003eEvents per Object: 1..1\u003cbr\u003eObjects per Event: 1..16", "x": 1575.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::place order::items", "label": "Earliest\n7659/7659", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_PO_I\u003cbr\u003eEarliest Participants: 7659/7659", "x": 1529.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::place order::items", "label": "Latest\n0/7659", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_PO_I\u003cbr\u003eLatest Participants: 0/7659", "x": 1621.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::place order::orders", "label": "Role_PO_O", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_PO_O\u003cbr\u003eActivity: place order\u003cbr\u003eObject Type: orders\u003cbr\u003eParticipation: 2000/2000\u003cbr\u003eEarliest: 2000/2000\u003cbr\u003eLatest: 0/2000\u003cbr\u003eEvents per Object: 1..1\u003cbr\u003eObjects per Event: 1..1", "x": 1725.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::place order::orders", "label": "Earliest\n2000/2000", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_PO_O\u003cbr\u003eEarliest Participants: 2000/2000", "x": 1679.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::place order::orders", "label": "Latest\n0/2000", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_PO_O\u003cbr\u003eLatest Participants: 0/2000", "x": 1771.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::place order::products", "label": "Role_PO_P", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_PO_P\u003cbr\u003eActivity: place order\u003cbr\u003eObject Type: products\u003cbr\u003eParticipation: 20/20\u003cbr\u003eEarliest: 20/20\u003cbr\u003eLatest: 0/20\u003cbr\u003eEvents per Object: 313..391\u003cbr\u003eObjects per Event: 1..11", "x": 1875.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::place order::products", "label": "Earliest\n20/20", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_PO_P\u003cbr\u003eEarliest Participants: 20/20", "x": 1829.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::place order::products", "label": "Latest\n0/20", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_PO_P\u003cbr\u003eLatest Participants: 0/20", "x": 1921.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::reorder item::employees", "label": "Role_RI_E", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_RI_E\u003cbr\u003eActivity: reorder item\u003cbr\u003eObject Type: employees\u003cbr\u003eParticipation: 7/18\u003cbr\u003eEarliest: 0/7\u003cbr\u003eLatest: 0/7\u003cbr\u003eEvents per Object: 0..238\u003cbr\u003eObjects per Event: 1..1", "x": 2025.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::reorder item::employees", "label": "Earliest\n0/7", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_RI_E\u003cbr\u003eEarliest Participants: 0/7", "x": 1979.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::reorder item::employees", "label": "Latest\n0/7", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_RI_E\u003cbr\u003eLatest Participants: 0/7", "x": 2071.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::reorder item::items", "label": "Role_RI_I", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_RI_I\u003cbr\u003eActivity: reorder item\u003cbr\u003eObject Type: items\u003cbr\u003eParticipation: 1544/7659\u003cbr\u003eEarliest: 0/1544\u003cbr\u003eLatest: 0/1544\u003cbr\u003eEvents per Object: 0..1\u003cbr\u003eObjects per Event: 1..1", "x": 2175.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::reorder item::items", "label": "Earliest\n0/1544", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_RI_I\u003cbr\u003eEarliest Participants: 0/1544", "x": 2129.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::reorder item::items", "label": "Latest\n0/1544", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_RI_I\u003cbr\u003eLatest Participants: 0/1544", "x": 2221.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::reorder item::products", "label": "Role_RI_P", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_RI_P\u003cbr\u003eActivity: reorder item\u003cbr\u003eObject Type: products\u003cbr\u003eParticipation: 20/20\u003cbr\u003eEarliest: 0/20\u003cbr\u003eLatest: 0/20\u003cbr\u003eEvents per Object: 61..103\u003cbr\u003eObjects per Event: 1..1", "x": 2325.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::reorder item::products", "label": "Earliest\n0/20", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_RI_P\u003cbr\u003eEarliest Participants: 0/20", "x": 2279.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::reorder item::products", "label": "Latest\n0/20", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_RI_P\u003cbr\u003eLatest Participants: 0/20", "x": 2371.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::send package::employees", "label": "Role_SP_E", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_SP_E\u003cbr\u003eActivity: send package\u003cbr\u003eObject Type: employees\u003cbr\u003eParticipation: 13/18\u003cbr\u003eEarliest: 6/13\u003cbr\u003eLatest: 2/13\u003cbr\u003eEvents per Object: 0..214\u003cbr\u003eObjects per Event: 1..2", "x": 2475.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::send package::employees", "label": "Earliest\n6/13", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_SP_E\u003cbr\u003eEarliest Participants: 6/13", "x": 2429.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::send package::employees", "label": "Latest\n2/13", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_SP_E\u003cbr\u003eLatest Participants: 2/13", "x": 2521.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::send package::items", "label": "Role_SP_I", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_SP_I\u003cbr\u003eActivity: send package\u003cbr\u003eObject Type: items\u003cbr\u003eParticipation: 7659/7659\u003cbr\u003eEarliest: 0/7659\u003cbr\u003eLatest: 0/7659\u003cbr\u003eEvents per Object: 1..1\u003cbr\u003eObjects per Event: 1..20", "x": 2625.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::send package::items", "label": "Earliest\n0/7659", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_SP_I\u003cbr\u003eEarliest Participants: 0/7659", "x": 2579.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::send package::items", "label": "Latest\n0/7659", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_SP_I\u003cbr\u003eLatest Participants: 0/7659", "x": 2671.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::send package::packages", "label": "Role_SP_P", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_SP_P\u003cbr\u003eActivity: send package\u003cbr\u003eObject Type: packages\u003cbr\u003eParticipation: 1128/1128\u003cbr\u003eEarliest: 0/1128\u003cbr\u003eLatest: 0/1128\u003cbr\u003eEvents per Object: 1..1\u003cbr\u003eObjects per Event: 1..1", "x": 2775.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::send package::packages", "label": "Earliest\n0/1128", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_SP_P\u003cbr\u003eEarliest Participants: 0/1128", "x": 2729.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::send package::packages", "label": "Latest\n0/1128", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_SP_P\u003cbr\u003eLatest Participants: 0/1128", "x": 2821.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "role", "id": "role::send package::products", "label": "Role_SP_P", "margin": 2, "physics": true, "shadow": true, "shape": "circle", "title": "EventObjectRole\u003cbr\u003eRole: Role_SP_P\u003cbr\u003eActivity: send package\u003cbr\u003eObject Type: products\u003cbr\u003eParticipation: 20/20\u003cbr\u003eEarliest: 0/20\u003cbr\u003eLatest: 0/20\u003cbr\u003eEvents per Object: 286..352\u003cbr\u003eObjects per Event: 1..14", "x": 2925.0, "y": 0}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::earliest::send package::products", "label": "Earliest\n0/20", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Earliest Subrole\u003cbr\u003eRole: Role_SP_P\u003cbr\u003eEarliest Participants: 0/20", "x": 2879.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "subrole", "id": "subrole::latest::send package::products", "label": "Latest\n0/20", "margin": 2, "physics": true, "shadow": false, "shape": "circle", "title": "Latest Subrole\u003cbr\u003eRole: Role_SP_P\u003cbr\u003eLatest Participants: 0/20", "x": 2971.0, "y": 70}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "object", "id": "object::customers", "label": "Object\ncustomers\n(Total=15)", "margin": 14, "physics": true, "shadow": true, "shape": "box", "title": "Object Type: customers (Total Pop: 15)", "x": -375.0, "y": -170}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "object", "id": "object::employees", "label": "Object\nemployees\n(Total=18)", "margin": 14, "physics": true, "shadow": true, "shape": "box", "title": "Object Type: employees (Total Pop: 18)", "x": -225.0, "y": -170}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "object", "id": "object::items", "label": "Object\nitems\n(Total=7659)", "margin": 14, "physics": true, "shadow": true, "shape": "box", "title": "Object Type: items (Total Pop: 7659)", "x": -75.0, "y": -170}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "object", "id": "object::orders", "label": "Object\norders\n(Total=2000)", "margin": 14, "physics": true, "shadow": true, "shape": "box", "title": "Object Type: orders (Total Pop: 2000)", "x": 75.0, "y": -170}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "object", "id": "object::packages", "label": "Object\npackages\n(Total=1128)", "margin": 14, "physics": true, "shadow": true, "shape": "box", "title": "Object Type: packages (Total Pop: 1128)", "x": 225.0, "y": -170}, {"borderWidth": 2, "font": {"color": "#333"}, "group": "object", "id": "object::products", "label": "Object\nproducts\n(Total=20)", "margin": 14, "physics": true, "shadow": true, "shape": "box", "title": "Object Type: products (Total Pop: 20)", "x": 375.0, "y": -170}]);
+                  edges = new vis.DataSet([{"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::confirm order", "hidden": true, "id": "edge::event_role::confirm order::customers", "label": "1..1", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: confirm order\u003cbr\u003eRole: confirm order/customers\u003cbr\u003eObjects per Event: 1..1", "to": "role::confirm order::customers", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::confirm order::customers", "hidden": true, "id": "edge::role_object::confirm order::customers", "label": "103..152", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: customers\u003cbr\u003eParticipation: 15/15\u003cbr\u003eEarliest: 0/15\u003cbr\u003eLatest: 15/15\u003cbr\u003eEvents per Object: 103..152", "to": "object::customers", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::confirm order::customers", "hidden": true, "id": "edge::role_subrole::earliest::confirm order::customers", "label": "0/15", "length": 28, "title": "Earliest participants for role confirm order/customers: 0/15", "to": "subrole::earliest::confirm order::customers", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::confirm order::customers", "hidden": true, "id": "edge::role_subrole::latest::confirm order::customers", "label": "15/15", "length": 28, "title": "Latest participants for role confirm order/customers: 15/15", "to": "subrole::latest::confirm order::customers", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::confirm order", "hidden": true, "id": "edge::event_role::confirm order::employees", "label": "1..1", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: confirm order\u003cbr\u003eRole: confirm order/employees\u003cbr\u003eObjects per Event: 1..1", "to": "role::confirm order::employees", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::confirm order::employees", "hidden": true, "id": "edge::role_object::confirm order::employees", "label": "0..513", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: employees\u003cbr\u003eParticipation: 5/18\u003cbr\u003eEarliest: 5/5\u003cbr\u003eLatest: 5/5\u003cbr\u003eEvents per Object: 0..513", "to": "object::employees", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::confirm order::employees", "hidden": true, "id": "edge::role_subrole::earliest::confirm order::employees", "label": "5/5", "length": 28, "title": "Earliest participants for role confirm order/employees: 5/5", "to": "subrole::earliest::confirm order::employees", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::confirm order::employees", "hidden": true, "id": "edge::role_subrole::latest::confirm order::employees", "label": "5/5", "length": 28, "title": "Latest participants for role confirm order/employees: 5/5", "to": "subrole::latest::confirm order::employees", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::confirm order", "hidden": true, "id": "edge::event_role::confirm order::items", "label": "1..16", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: confirm order\u003cbr\u003eRole: confirm order/items\u003cbr\u003eObjects per Event: 1..16", "to": "role::confirm order::items", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::confirm order::items", "hidden": true, "id": "edge::role_object::confirm order::items", "label": "1..1", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: items\u003cbr\u003eParticipation: 7659/7659\u003cbr\u003eEarliest: 0/7659\u003cbr\u003eLatest: 0/7659\u003cbr\u003eEvents per Object: 1..1", "to": "object::items", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::confirm order::items", "hidden": true, "id": "edge::role_subrole::earliest::confirm order::items", "label": "0/7659", "length": 28, "title": "Earliest participants for role confirm order/items: 0/7659", "to": "subrole::earliest::confirm order::items", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::confirm order::items", "hidden": true, "id": "edge::role_subrole::latest::confirm order::items", "label": "0/7659", "length": 28, "title": "Latest participants for role confirm order/items: 0/7659", "to": "subrole::latest::confirm order::items", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::confirm order", "hidden": true, "id": "edge::event_role::confirm order::orders", "label": "1..1", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: confirm order\u003cbr\u003eRole: confirm order/orders\u003cbr\u003eObjects per Event: 1..1", "to": "role::confirm order::orders", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::confirm order::orders", "hidden": true, "id": "edge::role_object::confirm order::orders", "label": "1..1", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: orders\u003cbr\u003eParticipation: 2000/2000\u003cbr\u003eEarliest: 0/2000\u003cbr\u003eLatest: 0/2000\u003cbr\u003eEvents per Object: 1..1", "to": "object::orders", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::confirm order::orders", "hidden": true, "id": "edge::role_subrole::earliest::confirm order::orders", "label": "0/2000", "length": 28, "title": "Earliest participants for role confirm order/orders: 0/2000", "to": "subrole::earliest::confirm order::orders", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::confirm order::orders", "hidden": true, "id": "edge::role_subrole::latest::confirm order::orders", "label": "0/2000", "length": 28, "title": "Latest participants for role confirm order/orders: 0/2000", "to": "subrole::latest::confirm order::orders", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::confirm order", "hidden": true, "id": "edge::event_role::confirm order::products", "label": "1..11", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: confirm order\u003cbr\u003eRole: confirm order/products\u003cbr\u003eObjects per Event: 1..11", "to": "role::confirm order::products", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::confirm order::products", "hidden": true, "id": "edge::role_object::confirm order::products", "label": "313..391", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: products\u003cbr\u003eParticipation: 20/20\u003cbr\u003eEarliest: 0/20\u003cbr\u003eLatest: 0/20\u003cbr\u003eEvents per Object: 313..391", "to": "object::products", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::confirm order::products", "hidden": true, "id": "edge::role_subrole::earliest::confirm order::products", "label": "0/20", "length": 28, "title": "Earliest participants for role confirm order/products: 0/20", "to": "subrole::earliest::confirm order::products", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::confirm order::products", "hidden": true, "id": "edge::role_subrole::latest::confirm order::products", "label": "0/20", "length": 28, "title": "Latest participants for role confirm order/products: 0/20", "to": "subrole::latest::confirm order::products", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::create package", "hidden": true, "id": "edge::event_role::create package::employees", "label": "1..1", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: create package\u003cbr\u003eRole: create package/employees\u003cbr\u003eObjects per Event: 1..1", "to": "role::create package::employees", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::create package::employees", "hidden": true, "id": "edge::role_object::create package::employees", "label": "0..177", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: employees\u003cbr\u003eParticipation: 7/18\u003cbr\u003eEarliest: 0/7\u003cbr\u003eLatest: 5/7\u003cbr\u003eEvents per Object: 0..177", "to": "object::employees", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::create package::employees", "hidden": true, "id": "edge::role_subrole::earliest::create package::employees", "label": "0/7", "length": 28, "title": "Earliest participants for role create package/employees: 0/7", "to": "subrole::earliest::create package::employees", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::create package::employees", "hidden": true, "id": "edge::role_subrole::latest::create package::employees", "label": "5/7", "length": 28, "title": "Latest participants for role create package/employees: 5/7", "to": "subrole::latest::create package::employees", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::create package", "hidden": true, "id": "edge::event_role::create package::items", "label": "1..20", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: create package\u003cbr\u003eRole: create package/items\u003cbr\u003eObjects per Event: 1..20", "to": "role::create package::items", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::create package::items", "hidden": true, "id": "edge::role_object::create package::items", "label": "1..1", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: items\u003cbr\u003eParticipation: 7659/7659\u003cbr\u003eEarliest: 0/7659\u003cbr\u003eLatest: 0/7659\u003cbr\u003eEvents per Object: 1..1", "to": "object::items", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::create package::items", "hidden": true, "id": "edge::role_subrole::earliest::create package::items", "label": "0/7659", "length": 28, "title": "Earliest participants for role create package/items: 0/7659", "to": "subrole::earliest::create package::items", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::create package::items", "hidden": true, "id": "edge::role_subrole::latest::create package::items", "label": "0/7659", "length": 28, "title": "Latest participants for role create package/items: 0/7659", "to": "subrole::latest::create package::items", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::create package", "hidden": true, "id": "edge::event_role::create package::packages", "label": "1..1", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: create package\u003cbr\u003eRole: create package/packages\u003cbr\u003eObjects per Event: 1..1", "to": "role::create package::packages", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::create package::packages", "hidden": true, "id": "edge::role_object::create package::packages", "label": "1..1", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: packages\u003cbr\u003eParticipation: 1128/1128\u003cbr\u003eEarliest: 1128/1128\u003cbr\u003eLatest: 0/1128\u003cbr\u003eEvents per Object: 1..1", "to": "object::packages", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::create package::packages", "hidden": true, "id": "edge::role_subrole::earliest::create package::packages", "label": "1128/1128", "length": 28, "title": "Earliest participants for role create package/packages: 1128/1128", "to": "subrole::earliest::create package::packages", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::create package::packages", "hidden": true, "id": "edge::role_subrole::latest::create package::packages", "label": "0/1128", "length": 28, "title": "Latest participants for role create package/packages: 0/1128", "to": "subrole::latest::create package::packages", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::create package", "hidden": true, "id": "edge::event_role::create package::products", "label": "1..14", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: create package\u003cbr\u003eRole: create package/products\u003cbr\u003eObjects per Event: 1..14", "to": "role::create package::products", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::create package::products", "hidden": true, "id": "edge::role_object::create package::products", "label": "286..352", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: products\u003cbr\u003eParticipation: 20/20\u003cbr\u003eEarliest: 0/20\u003cbr\u003eLatest: 0/20\u003cbr\u003eEvents per Object: 286..352", "to": "object::products", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::create package::products", "hidden": true, "id": "edge::role_subrole::earliest::create package::products", "label": "0/20", "length": 28, "title": "Earliest participants for role create package/products: 0/20", "to": "subrole::earliest::create package::products", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::create package::products", "hidden": true, "id": "edge::role_subrole::latest::create package::products", "label": "0/20", "length": 28, "title": "Latest participants for role create package/products: 0/20", "to": "subrole::latest::create package::products", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::failed delivery", "hidden": true, "id": "edge::event_role::failed delivery::employees", "label": "1..1", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: failed delivery\u003cbr\u003eRole: failed delivery/employees\u003cbr\u003eObjects per Event: 1..1", "to": "role::failed delivery::employees", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::failed delivery::employees", "hidden": true, "id": "edge::role_object::failed delivery::employees", "label": "0..67", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: employees\u003cbr\u003eParticipation: 6/18\u003cbr\u003eEarliest: 0/6\u003cbr\u003eLatest: 0/6\u003cbr\u003eEvents per Object: 0..67", "to": "object::employees", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::failed delivery::employees", "hidden": true, "id": "edge::role_subrole::earliest::failed delivery::employees", "label": "0/6", "length": 28, "title": "Earliest participants for role failed delivery/employees: 0/6", "to": "subrole::earliest::failed delivery::employees", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::failed delivery::employees", "hidden": true, "id": "edge::role_subrole::latest::failed delivery::employees", "label": "0/6", "length": 28, "title": "Latest participants for role failed delivery/employees: 0/6", "to": "subrole::latest::failed delivery::employees", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::failed delivery", "hidden": true, "id": "edge::event_role::failed delivery::items", "label": "1..20", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: failed delivery\u003cbr\u003eRole: failed delivery/items\u003cbr\u003eObjects per Event: 1..20", "to": "role::failed delivery::items", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::failed delivery::items", "hidden": true, "id": "edge::role_object::failed delivery::items", "label": "0..7", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: items\u003cbr\u003eParticipation: 1366/7659\u003cbr\u003eEarliest: 0/1366\u003cbr\u003eLatest: 0/1366\u003cbr\u003eEvents per Object: 0..7", "to": "object::items", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::failed delivery::items", "hidden": true, "id": "edge::role_subrole::earliest::failed delivery::items", "label": "0/1366", "length": 28, "title": "Earliest participants for role failed delivery/items: 0/1366", "to": "subrole::earliest::failed delivery::items", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::failed delivery::items", "hidden": true, "id": "edge::role_subrole::latest::failed delivery::items", "label": "0/1366", "length": 28, "title": "Latest participants for role failed delivery/items: 0/1366", "to": "subrole::latest::failed delivery::items", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::failed delivery", "hidden": true, "id": "edge::event_role::failed delivery::packages", "label": "1..1", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: failed delivery\u003cbr\u003eRole: failed delivery/packages\u003cbr\u003eObjects per Event: 1..1", "to": "role::failed delivery::packages", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::failed delivery::packages", "hidden": true, "id": "edge::role_object::failed delivery::packages", "label": "0..7", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: packages\u003cbr\u003eParticipation: 214/1128\u003cbr\u003eEarliest: 0/214\u003cbr\u003eLatest: 0/214\u003cbr\u003eEvents per Object: 0..7", "to": "object::packages", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::failed delivery::packages", "hidden": true, "id": "edge::role_subrole::earliest::failed delivery::packages", "label": "0/214", "length": 28, "title": "Earliest participants for role failed delivery/packages: 0/214", "to": "subrole::earliest::failed delivery::packages", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::failed delivery::packages", "hidden": true, "id": "edge::role_subrole::latest::failed delivery::packages", "label": "0/214", "length": 28, "title": "Latest participants for role failed delivery/packages: 0/214", "to": "subrole::latest::failed delivery::packages", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::failed delivery", "hidden": true, "id": "edge::event_role::failed delivery::products", "label": "1..14", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: failed delivery\u003cbr\u003eRole: failed delivery/products\u003cbr\u003eObjects per Event: 1..14", "to": "role::failed delivery::products", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::failed delivery::products", "hidden": true, "id": "edge::role_object::failed delivery::products", "label": "67..112", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: products\u003cbr\u003eParticipation: 20/20\u003cbr\u003eEarliest: 0/20\u003cbr\u003eLatest: 0/20\u003cbr\u003eEvents per Object: 67..112", "to": "object::products", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::failed delivery::products", "hidden": true, "id": "edge::role_subrole::earliest::failed delivery::products", "label": "0/20", "length": 28, "title": "Earliest participants for role failed delivery/products: 0/20", "to": "subrole::earliest::failed delivery::products", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::failed delivery::products", "hidden": true, "id": "edge::role_subrole::latest::failed delivery::products", "label": "0/20", "length": 28, "title": "Latest participants for role failed delivery/products: 0/20", "to": "subrole::latest::failed delivery::products", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::item out of stock", "hidden": true, "id": "edge::event_role::item out of stock::employees", "label": "1..1", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: item out of stock\u003cbr\u003eRole: item out of stock/employees\u003cbr\u003eObjects per Event: 1..1", "to": "role::item out of stock::employees", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::item out of stock::employees", "hidden": true, "id": "edge::role_object::item out of stock::employees", "label": "0..240", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: employees\u003cbr\u003eParticipation: 7/18\u003cbr\u003eEarliest: 0/7\u003cbr\u003eLatest: 0/7\u003cbr\u003eEvents per Object: 0..240", "to": "object::employees", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::item out of stock::employees", "hidden": true, "id": "edge::role_subrole::earliest::item out of stock::employees", "label": "0/7", "length": 28, "title": "Earliest participants for role item out of stock/employees: 0/7", "to": "subrole::earliest::item out of stock::employees", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::item out of stock::employees", "hidden": true, "id": "edge::role_subrole::latest::item out of stock::employees", "label": "0/7", "length": 28, "title": "Latest participants for role item out of stock/employees: 0/7", "to": "subrole::latest::item out of stock::employees", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::item out of stock", "hidden": true, "id": "edge::event_role::item out of stock::items", "label": "1..1", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: item out of stock\u003cbr\u003eRole: item out of stock/items\u003cbr\u003eObjects per Event: 1..1", "to": "role::item out of stock::items", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::item out of stock::items", "hidden": true, "id": "edge::role_object::item out of stock::items", "label": "0..1", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: items\u003cbr\u003eParticipation: 1544/7659\u003cbr\u003eEarliest: 0/1544\u003cbr\u003eLatest: 0/1544\u003cbr\u003eEvents per Object: 0..1", "to": "object::items", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::item out of stock::items", "hidden": true, "id": "edge::role_subrole::earliest::item out of stock::items", "label": "0/1544", "length": 28, "title": "Earliest participants for role item out of stock/items: 0/1544", "to": "subrole::earliest::item out of stock::items", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::item out of stock::items", "hidden": true, "id": "edge::role_subrole::latest::item out of stock::items", "label": "0/1544", "length": 28, "title": "Latest participants for role item out of stock/items: 0/1544", "to": "subrole::latest::item out of stock::items", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::item out of stock", "hidden": true, "id": "edge::event_role::item out of stock::products", "label": "1..1", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: item out of stock\u003cbr\u003eRole: item out of stock/products\u003cbr\u003eObjects per Event: 1..1", "to": "role::item out of stock::products", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::item out of stock::products", "hidden": true, "id": "edge::role_object::item out of stock::products", "label": "61..103", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: products\u003cbr\u003eParticipation: 20/20\u003cbr\u003eEarliest: 0/20\u003cbr\u003eLatest: 0/20\u003cbr\u003eEvents per Object: 61..103", "to": "object::products", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::item out of stock::products", "hidden": true, "id": "edge::role_subrole::earliest::item out of stock::products", "label": "0/20", "length": 28, "title": "Earliest participants for role item out of stock/products: 0/20", "to": "subrole::earliest::item out of stock::products", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::item out of stock::products", "hidden": true, "id": "edge::role_subrole::latest::item out of stock::products", "label": "0/20", "length": 28, "title": "Latest participants for role item out of stock/products: 0/20", "to": "subrole::latest::item out of stock::products", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::package delivered", "hidden": true, "id": "edge::event_role::package delivered::employees", "label": "1..1", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: package delivered\u003cbr\u003eRole: package delivered/employees\u003cbr\u003eObjects per Event: 1..1", "to": "role::package delivered::employees", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::package delivered::employees", "hidden": true, "id": "edge::role_object::package delivered::employees", "label": "0..208", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: employees\u003cbr\u003eParticipation: 6/18\u003cbr\u003eEarliest: 0/6\u003cbr\u003eLatest: 6/6\u003cbr\u003eEvents per Object: 0..208", "to": "object::employees", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::package delivered::employees", "hidden": true, "id": "edge::role_subrole::earliest::package delivered::employees", "label": "0/6", "length": 28, "title": "Earliest participants for role package delivered/employees: 0/6", "to": "subrole::earliest::package delivered::employees", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::package delivered::employees", "hidden": true, "id": "edge::role_subrole::latest::package delivered::employees", "label": "6/6", "length": 28, "title": "Latest participants for role package delivered/employees: 6/6", "to": "subrole::latest::package delivered::employees", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::package delivered", "hidden": true, "id": "edge::event_role::package delivered::items", "label": "1..20", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: package delivered\u003cbr\u003eRole: package delivered/items\u003cbr\u003eObjects per Event: 1..20", "to": "role::package delivered::items", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::package delivered::items", "hidden": true, "id": "edge::role_object::package delivered::items", "label": "1..1", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: items\u003cbr\u003eParticipation: 7659/7659\u003cbr\u003eEarliest: 0/7659\u003cbr\u003eLatest: 3381/7659\u003cbr\u003eEvents per Object: 1..1", "to": "object::items", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::package delivered::items", "hidden": true, "id": "edge::role_subrole::earliest::package delivered::items", "label": "0/7659", "length": 28, "title": "Earliest participants for role package delivered/items: 0/7659", "to": "subrole::earliest::package delivered::items", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::package delivered::items", "hidden": true, "id": "edge::role_subrole::latest::package delivered::items", "label": "3381/7659", "length": 28, "title": "Latest participants for role package delivered/items: 3381/7659", "to": "subrole::latest::package delivered::items", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::package delivered", "hidden": true, "id": "edge::event_role::package delivered::packages", "label": "1..1", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: package delivered\u003cbr\u003eRole: package delivered/packages\u003cbr\u003eObjects per Event: 1..1", "to": "role::package delivered::packages", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::package delivered::packages", "hidden": true, "id": "edge::role_object::package delivered::packages", "label": "1..1", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: packages\u003cbr\u003eParticipation: 1128/1128\u003cbr\u003eEarliest: 0/1128\u003cbr\u003eLatest: 1128/1128\u003cbr\u003eEvents per Object: 1..1", "to": "object::packages", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::package delivered::packages", "hidden": true, "id": "edge::role_subrole::earliest::package delivered::packages", "label": "0/1128", "length": 28, "title": "Earliest participants for role package delivered/packages: 0/1128", "to": "subrole::earliest::package delivered::packages", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::package delivered::packages", "hidden": true, "id": "edge::role_subrole::latest::package delivered::packages", "label": "1128/1128", "length": 28, "title": "Latest participants for role package delivered/packages: 1128/1128", "to": "subrole::latest::package delivered::packages", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::package delivered", "hidden": true, "id": "edge::event_role::package delivered::products", "label": "1..14", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: package delivered\u003cbr\u003eRole: package delivered/products\u003cbr\u003eObjects per Event: 1..14", "to": "role::package delivered::products", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::package delivered::products", "hidden": true, "id": "edge::role_object::package delivered::products", "label": "286..352", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: products\u003cbr\u003eParticipation: 20/20\u003cbr\u003eEarliest: 0/20\u003cbr\u003eLatest: 10/20\u003cbr\u003eEvents per Object: 286..352", "to": "object::products", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::package delivered::products", "hidden": true, "id": "edge::role_subrole::earliest::package delivered::products", "label": "0/20", "length": 28, "title": "Earliest participants for role package delivered/products: 0/20", "to": "subrole::earliest::package delivered::products", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::package delivered::products", "hidden": true, "id": "edge::role_subrole::latest::package delivered::products", "label": "10/20", "length": 28, "title": "Latest participants for role package delivered/products: 10/20", "to": "subrole::latest::package delivered::products", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::pay order", "hidden": true, "id": "edge::event_role::pay order::items", "label": "1..16", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: pay order\u003cbr\u003eRole: pay order/items\u003cbr\u003eObjects per Event: 1..16", "to": "role::pay order::items", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::pay order::items", "hidden": true, "id": "edge::role_object::pay order::items", "label": "1..1", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: items\u003cbr\u003eParticipation: 7659/7659\u003cbr\u003eEarliest: 0/7659\u003cbr\u003eLatest: 4278/7659\u003cbr\u003eEvents per Object: 1..1", "to": "object::items", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::pay order::items", "hidden": true, "id": "edge::role_subrole::earliest::pay order::items", "label": "0/7659", "length": 28, "title": "Earliest participants for role pay order/items: 0/7659", "to": "subrole::earliest::pay order::items", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::pay order::items", "hidden": true, "id": "edge::role_subrole::latest::pay order::items", "label": "4278/7659", "length": 28, "title": "Latest participants for role pay order/items: 4278/7659", "to": "subrole::latest::pay order::items", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::pay order", "hidden": true, "id": "edge::event_role::pay order::orders", "label": "1..1", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: pay order\u003cbr\u003eRole: pay order/orders\u003cbr\u003eObjects per Event: 1..1", "to": "role::pay order::orders", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::pay order::orders", "hidden": true, "id": "edge::role_object::pay order::orders", "label": "1..1", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: orders\u003cbr\u003eParticipation: 2000/2000\u003cbr\u003eEarliest: 0/2000\u003cbr\u003eLatest: 2000/2000\u003cbr\u003eEvents per Object: 1..1", "to": "object::orders", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::pay order::orders", "hidden": true, "id": "edge::role_subrole::earliest::pay order::orders", "label": "0/2000", "length": 28, "title": "Earliest participants for role pay order/orders: 0/2000", "to": "subrole::earliest::pay order::orders", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::pay order::orders", "hidden": true, "id": "edge::role_subrole::latest::pay order::orders", "label": "2000/2000", "length": 28, "title": "Latest participants for role pay order/orders: 2000/2000", "to": "subrole::latest::pay order::orders", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::pay order", "hidden": true, "id": "edge::event_role::pay order::products", "label": "1..11", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: pay order\u003cbr\u003eRole: pay order/products\u003cbr\u003eObjects per Event: 1..11", "to": "role::pay order::products", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::pay order::products", "hidden": true, "id": "edge::role_object::pay order::products", "label": "313..391", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: products\u003cbr\u003eParticipation: 20/20\u003cbr\u003eEarliest: 0/20\u003cbr\u003eLatest: 10/20\u003cbr\u003eEvents per Object: 313..391", "to": "object::products", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::pay order::products", "hidden": true, "id": "edge::role_subrole::earliest::pay order::products", "label": "0/20", "length": 28, "title": "Earliest participants for role pay order/products: 0/20", "to": "subrole::earliest::pay order::products", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::pay order::products", "hidden": true, "id": "edge::role_subrole::latest::pay order::products", "label": "10/20", "length": 28, "title": "Latest participants for role pay order/products: 10/20", "to": "subrole::latest::pay order::products", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::payment reminder", "hidden": true, "id": "edge::event_role::payment reminder::items", "label": "1..13", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: payment reminder\u003cbr\u003eRole: payment reminder/items\u003cbr\u003eObjects per Event: 1..13", "to": "role::payment reminder::items", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::payment reminder::items", "hidden": true, "id": "edge::role_object::payment reminder::items", "label": "0..4", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: items\u003cbr\u003eParticipation: 1713/7659\u003cbr\u003eEarliest: 0/1713\u003cbr\u003eLatest: 0/1713\u003cbr\u003eEvents per Object: 0..4", "to": "object::items", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::payment reminder::items", "hidden": true, "id": "edge::role_subrole::earliest::payment reminder::items", "label": "0/1713", "length": 28, "title": "Earliest participants for role payment reminder/items: 0/1713", "to": "subrole::earliest::payment reminder::items", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::payment reminder::items", "hidden": true, "id": "edge::role_subrole::latest::payment reminder::items", "label": "0/1713", "length": 28, "title": "Latest participants for role payment reminder/items: 0/1713", "to": "subrole::latest::payment reminder::items", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::payment reminder", "hidden": true, "id": "edge::event_role::payment reminder::orders", "label": "1..1", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: payment reminder\u003cbr\u003eRole: payment reminder/orders\u003cbr\u003eObjects per Event: 1..1", "to": "role::payment reminder::orders", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::payment reminder::orders", "hidden": true, "id": "edge::role_object::payment reminder::orders", "label": "0..4", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: orders\u003cbr\u003eParticipation: 443/2000\u003cbr\u003eEarliest: 0/443\u003cbr\u003eLatest: 0/443\u003cbr\u003eEvents per Object: 0..4", "to": "object::orders", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::payment reminder::orders", "hidden": true, "id": "edge::role_subrole::earliest::payment reminder::orders", "label": "0/443", "length": 28, "title": "Earliest participants for role payment reminder/orders: 0/443", "to": "subrole::earliest::payment reminder::orders", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::payment reminder::orders", "hidden": true, "id": "edge::role_subrole::latest::payment reminder::orders", "label": "0/443", "length": 28, "title": "Latest participants for role payment reminder/orders: 0/443", "to": "subrole::latest::payment reminder::orders", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::payment reminder", "hidden": true, "id": "edge::event_role::payment reminder::products", "label": "1..11", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: payment reminder\u003cbr\u003eRole: payment reminder/products\u003cbr\u003eObjects per Event: 1..11", "to": "role::payment reminder::products", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::payment reminder::products", "hidden": true, "id": "edge::role_object::payment reminder::products", "label": "82..126", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: products\u003cbr\u003eParticipation: 20/20\u003cbr\u003eEarliest: 0/20\u003cbr\u003eLatest: 0/20\u003cbr\u003eEvents per Object: 82..126", "to": "object::products", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::payment reminder::products", "hidden": true, "id": "edge::role_subrole::earliest::payment reminder::products", "label": "0/20", "length": 28, "title": "Earliest participants for role payment reminder/products: 0/20", "to": "subrole::earliest::payment reminder::products", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::payment reminder::products", "hidden": true, "id": "edge::role_subrole::latest::payment reminder::products", "label": "0/20", "length": 28, "title": "Latest participants for role payment reminder/products: 0/20", "to": "subrole::latest::payment reminder::products", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::pick item", "hidden": true, "id": "edge::event_role::pick item::employees", "label": "1..1", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: pick item\u003cbr\u003eRole: pick item/employees\u003cbr\u003eObjects per Event: 1..1", "to": "role::pick item::employees", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::pick item::employees", "hidden": true, "id": "edge::role_object::pick item::employees", "label": "0..1172", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: employees\u003cbr\u003eParticipation: 7/18\u003cbr\u003eEarliest: 7/7\u003cbr\u003eLatest: 0/7\u003cbr\u003eEvents per Object: 0..1172", "to": "object::employees", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::pick item::employees", "hidden": true, "id": "edge::role_subrole::earliest::pick item::employees", "label": "7/7", "length": 28, "title": "Earliest participants for role pick item/employees: 7/7", "to": "subrole::earliest::pick item::employees", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::pick item::employees", "hidden": true, "id": "edge::role_subrole::latest::pick item::employees", "label": "0/7", "length": 28, "title": "Latest participants for role pick item/employees: 0/7", "to": "subrole::latest::pick item::employees", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::pick item", "hidden": true, "id": "edge::event_role::pick item::items", "label": "1..1", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: pick item\u003cbr\u003eRole: pick item/items\u003cbr\u003eObjects per Event: 1..1", "to": "role::pick item::items", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::pick item::items", "hidden": true, "id": "edge::role_object::pick item::items", "label": "1..1", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: items\u003cbr\u003eParticipation: 7659/7659\u003cbr\u003eEarliest: 0/7659\u003cbr\u003eLatest: 0/7659\u003cbr\u003eEvents per Object: 1..1", "to": "object::items", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::pick item::items", "hidden": true, "id": "edge::role_subrole::earliest::pick item::items", "label": "0/7659", "length": 28, "title": "Earliest participants for role pick item/items: 0/7659", "to": "subrole::earliest::pick item::items", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::pick item::items", "hidden": true, "id": "edge::role_subrole::latest::pick item::items", "label": "0/7659", "length": 28, "title": "Latest participants for role pick item/items: 0/7659", "to": "subrole::latest::pick item::items", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::pick item", "hidden": true, "id": "edge::event_role::pick item::products", "label": "1..1", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: pick item\u003cbr\u003eRole: pick item/products\u003cbr\u003eObjects per Event: 1..1", "to": "role::pick item::products", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::pick item::products", "hidden": true, "id": "edge::role_object::pick item::products", "label": "343..433", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: products\u003cbr\u003eParticipation: 20/20\u003cbr\u003eEarliest: 0/20\u003cbr\u003eLatest: 0/20\u003cbr\u003eEvents per Object: 343..433", "to": "object::products", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::pick item::products", "hidden": true, "id": "edge::role_subrole::earliest::pick item::products", "label": "0/20", "length": 28, "title": "Earliest participants for role pick item/products: 0/20", "to": "subrole::earliest::pick item::products", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::pick item::products", "hidden": true, "id": "edge::role_subrole::latest::pick item::products", "label": "0/20", "length": 28, "title": "Latest participants for role pick item/products: 0/20", "to": "subrole::latest::pick item::products", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::place order", "hidden": true, "id": "edge::event_role::place order::customers", "label": "1..1", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: place order\u003cbr\u003eRole: place order/customers\u003cbr\u003eObjects per Event: 1..1", "to": "role::place order::customers", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::place order::customers", "hidden": true, "id": "edge::role_object::place order::customers", "label": "103..152", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: customers\u003cbr\u003eParticipation: 15/15\u003cbr\u003eEarliest: 15/15\u003cbr\u003eLatest: 0/15\u003cbr\u003eEvents per Object: 103..152", "to": "object::customers", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::place order::customers", "hidden": true, "id": "edge::role_subrole::earliest::place order::customers", "label": "15/15", "length": 28, "title": "Earliest participants for role place order/customers: 15/15", "to": "subrole::earliest::place order::customers", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::place order::customers", "hidden": true, "id": "edge::role_subrole::latest::place order::customers", "label": "0/15", "length": 28, "title": "Latest participants for role place order/customers: 0/15", "to": "subrole::latest::place order::customers", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::place order", "hidden": true, "id": "edge::event_role::place order::items", "label": "1..16", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: place order\u003cbr\u003eRole: place order/items\u003cbr\u003eObjects per Event: 1..16", "to": "role::place order::items", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::place order::items", "hidden": true, "id": "edge::role_object::place order::items", "label": "1..1", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: items\u003cbr\u003eParticipation: 7659/7659\u003cbr\u003eEarliest: 7659/7659\u003cbr\u003eLatest: 0/7659\u003cbr\u003eEvents per Object: 1..1", "to": "object::items", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::place order::items", "hidden": true, "id": "edge::role_subrole::earliest::place order::items", "label": "7659/7659", "length": 28, "title": "Earliest participants for role place order/items: 7659/7659", "to": "subrole::earliest::place order::items", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::place order::items", "hidden": true, "id": "edge::role_subrole::latest::place order::items", "label": "0/7659", "length": 28, "title": "Latest participants for role place order/items: 0/7659", "to": "subrole::latest::place order::items", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::place order", "hidden": true, "id": "edge::event_role::place order::orders", "label": "1..1", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: place order\u003cbr\u003eRole: place order/orders\u003cbr\u003eObjects per Event: 1..1", "to": "role::place order::orders", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::place order::orders", "hidden": true, "id": "edge::role_object::place order::orders", "label": "1..1", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: orders\u003cbr\u003eParticipation: 2000/2000\u003cbr\u003eEarliest: 2000/2000\u003cbr\u003eLatest: 0/2000\u003cbr\u003eEvents per Object: 1..1", "to": "object::orders", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::place order::orders", "hidden": true, "id": "edge::role_subrole::earliest::place order::orders", "label": "2000/2000", "length": 28, "title": "Earliest participants for role place order/orders: 2000/2000", "to": "subrole::earliest::place order::orders", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::place order::orders", "hidden": true, "id": "edge::role_subrole::latest::place order::orders", "label": "0/2000", "length": 28, "title": "Latest participants for role place order/orders: 0/2000", "to": "subrole::latest::place order::orders", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::place order", "hidden": true, "id": "edge::event_role::place order::products", "label": "1..11", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: place order\u003cbr\u003eRole: place order/products\u003cbr\u003eObjects per Event: 1..11", "to": "role::place order::products", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::place order::products", "hidden": true, "id": "edge::role_object::place order::products", "label": "313..391", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: products\u003cbr\u003eParticipation: 20/20\u003cbr\u003eEarliest: 20/20\u003cbr\u003eLatest: 0/20\u003cbr\u003eEvents per Object: 313..391", "to": "object::products", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::place order::products", "hidden": true, "id": "edge::role_subrole::earliest::place order::products", "label": "20/20", "length": 28, "title": "Earliest participants for role place order/products: 20/20", "to": "subrole::earliest::place order::products", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::place order::products", "hidden": true, "id": "edge::role_subrole::latest::place order::products", "label": "0/20", "length": 28, "title": "Latest participants for role place order/products: 0/20", "to": "subrole::latest::place order::products", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::reorder item", "hidden": true, "id": "edge::event_role::reorder item::employees", "label": "1..1", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: reorder item\u003cbr\u003eRole: reorder item/employees\u003cbr\u003eObjects per Event: 1..1", "to": "role::reorder item::employees", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::reorder item::employees", "hidden": true, "id": "edge::role_object::reorder item::employees", "label": "0..238", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: employees\u003cbr\u003eParticipation: 7/18\u003cbr\u003eEarliest: 0/7\u003cbr\u003eLatest: 0/7\u003cbr\u003eEvents per Object: 0..238", "to": "object::employees", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::reorder item::employees", "hidden": true, "id": "edge::role_subrole::earliest::reorder item::employees", "label": "0/7", "length": 28, "title": "Earliest participants for role reorder item/employees: 0/7", "to": "subrole::earliest::reorder item::employees", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::reorder item::employees", "hidden": true, "id": "edge::role_subrole::latest::reorder item::employees", "label": "0/7", "length": 28, "title": "Latest participants for role reorder item/employees: 0/7", "to": "subrole::latest::reorder item::employees", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::reorder item", "hidden": true, "id": "edge::event_role::reorder item::items", "label": "1..1", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: reorder item\u003cbr\u003eRole: reorder item/items\u003cbr\u003eObjects per Event: 1..1", "to": "role::reorder item::items", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::reorder item::items", "hidden": true, "id": "edge::role_object::reorder item::items", "label": "0..1", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: items\u003cbr\u003eParticipation: 1544/7659\u003cbr\u003eEarliest: 0/1544\u003cbr\u003eLatest: 0/1544\u003cbr\u003eEvents per Object: 0..1", "to": "object::items", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::reorder item::items", "hidden": true, "id": "edge::role_subrole::earliest::reorder item::items", "label": "0/1544", "length": 28, "title": "Earliest participants for role reorder item/items: 0/1544", "to": "subrole::earliest::reorder item::items", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::reorder item::items", "hidden": true, "id": "edge::role_subrole::latest::reorder item::items", "label": "0/1544", "length": 28, "title": "Latest participants for role reorder item/items: 0/1544", "to": "subrole::latest::reorder item::items", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::reorder item", "hidden": true, "id": "edge::event_role::reorder item::products", "label": "1..1", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: reorder item\u003cbr\u003eRole: reorder item/products\u003cbr\u003eObjects per Event: 1..1", "to": "role::reorder item::products", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::reorder item::products", "hidden": true, "id": "edge::role_object::reorder item::products", "label": "61..103", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: products\u003cbr\u003eParticipation: 20/20\u003cbr\u003eEarliest: 0/20\u003cbr\u003eLatest: 0/20\u003cbr\u003eEvents per Object: 61..103", "to": "object::products", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::reorder item::products", "hidden": true, "id": "edge::role_subrole::earliest::reorder item::products", "label": "0/20", "length": 28, "title": "Earliest participants for role reorder item/products: 0/20", "to": "subrole::earliest::reorder item::products", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::reorder item::products", "hidden": true, "id": "edge::role_subrole::latest::reorder item::products", "label": "0/20", "length": 28, "title": "Latest participants for role reorder item/products: 0/20", "to": "subrole::latest::reorder item::products", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::send package", "hidden": true, "id": "edge::event_role::send package::employees", "label": "1..2", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: send package\u003cbr\u003eRole: send package/employees\u003cbr\u003eObjects per Event: 1..2", "to": "role::send package::employees", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::send package::employees", "hidden": true, "id": "edge::role_object::send package::employees", "label": "0..214", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: employees\u003cbr\u003eParticipation: 13/18\u003cbr\u003eEarliest: 6/13\u003cbr\u003eLatest: 2/13\u003cbr\u003eEvents per Object: 0..214", "to": "object::employees", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::send package::employees", "hidden": true, "id": "edge::role_subrole::earliest::send package::employees", "label": "6/13", "length": 28, "title": "Earliest participants for role send package/employees: 6/13", "to": "subrole::earliest::send package::employees", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::send package::employees", "hidden": true, "id": "edge::role_subrole::latest::send package::employees", "label": "2/13", "length": 28, "title": "Latest participants for role send package/employees: 2/13", "to": "subrole::latest::send package::employees", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::send package", "hidden": true, "id": "edge::event_role::send package::items", "label": "1..20", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: send package\u003cbr\u003eRole: send package/items\u003cbr\u003eObjects per Event: 1..20", "to": "role::send package::items", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::send package::items", "hidden": true, "id": "edge::role_object::send package::items", "label": "1..1", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: items\u003cbr\u003eParticipation: 7659/7659\u003cbr\u003eEarliest: 0/7659\u003cbr\u003eLatest: 0/7659\u003cbr\u003eEvents per Object: 1..1", "to": "object::items", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::send package::items", "hidden": true, "id": "edge::role_subrole::earliest::send package::items", "label": "0/7659", "length": 28, "title": "Earliest participants for role send package/items: 0/7659", "to": "subrole::earliest::send package::items", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::send package::items", "hidden": true, "id": "edge::role_subrole::latest::send package::items", "label": "0/7659", "length": 28, "title": "Latest participants for role send package/items: 0/7659", "to": "subrole::latest::send package::items", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::send package", "hidden": true, "id": "edge::event_role::send package::packages", "label": "1..1", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: send package\u003cbr\u003eRole: send package/packages\u003cbr\u003eObjects per Event: 1..1", "to": "role::send package::packages", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::send package::packages", "hidden": true, "id": "edge::role_object::send package::packages", "label": "1..1", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: packages\u003cbr\u003eParticipation: 1128/1128\u003cbr\u003eEarliest: 0/1128\u003cbr\u003eLatest: 0/1128\u003cbr\u003eEvents per Object: 1..1", "to": "object::packages", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::send package::packages", "hidden": true, "id": "edge::role_subrole::earliest::send package::packages", "label": "0/1128", "length": 28, "title": "Earliest participants for role send package/packages: 0/1128", "to": "subrole::earliest::send package::packages", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::send package::packages", "hidden": true, "id": "edge::role_subrole::latest::send package::packages", "label": "0/1128", "length": 28, "title": "Latest participants for role send package/packages: 0/1128", "to": "subrole::latest::send package::packages", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#9aa0a6", "highlight": "#5f6368"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 11, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "event::send package", "hidden": true, "id": "edge::event_role::send package::products", "label": "1..14", "length": 110, "title": "playsRoleIn\u003cbr\u003eActivity: send package\u003cbr\u003eRole: send package/products\u003cbr\u003eObjects per Event: 1..14", "to": "role::send package::products", "width": 1.5}, {"arrowStrikethrough": false, "color": {"color": "#5f6368", "highlight": "#d93025"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 12, "strokeColor": "#cccccc", "strokeWidth": 1}, "from": "role::send package::products", "hidden": true, "id": "edge::role_object::send package::products", "label": "286..352", "length": 75, "title": "isRoleOf\u003cbr\u003eObject Type: products\u003cbr\u003eParticipation: 20/20\u003cbr\u003eEarliest: 0/20\u003cbr\u003eLatest: 0/20\u003cbr\u003eEvents per Object: 286..352", "to": "object::products", "width": 2}, {"arrowStrikethrough": false, "color": {"color": "#34a853", "highlight": "#188038"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::send package::products", "hidden": true, "id": "edge::role_subrole::earliest::send package::products", "label": "0/20", "length": 28, "title": "Earliest participants for role send package/products: 0/20", "to": "subrole::earliest::send package::products", "width": 1.3}, {"arrowStrikethrough": false, "color": {"color": "#ea4335", "highlight": "#c5221f"}, "font": {"align": "horizontal", "background": "#fafafa", "size": 10, "strokeColor": "#dddddd", "strokeWidth": 1}, "from": "role::send package::products", "hidden": true, "id": "edge::role_subrole::latest::send package::products", "label": "0/20", "length": 28, "title": "Latest participants for role send package/products: 0/20", "to": "subrole::latest::send package::products", "width": 1.3}]);
+
+                  nodeColors = {};
+                  allNodes = nodes.get({ returnType: "Object" });
+                  for (nodeId in allNodes) {
+                    nodeColors[nodeId] = allNodes[nodeId].color;
+                  }
+                  allEdges = edges.get({ returnType: "Object" });
+                  // adding nodes and edges to the graph
+                  data = {nodes: nodes, edges: edges};
+
+                  var options = {"layout": {"improvedLayout": true}, "physics": {"enabled": false, "solver": "barnesHut", "barnesHut": {"gravitationalConstant": -5200, "centralGravity": 0.26, "springLength": 95, "springConstant": 0.07, "damping": 0.84, "avoidOverlap": 0.65}, "maxVelocity": 4, "minVelocity": 0.45, "stabilization": {"enabled": true, "iterations": 240, "updateInterval": 25, "fit": true}}, "interaction": {"dragNodes": true, "dragView": true, "zoomView": true}, "edges": {"arrows": {"to": {"enabled": false}, "from": {"enabled": false}}, "smooth": {"enabled": false}}};
+
+                  
+
+
+                  
+
+                  network = new vis.Network(container, data, options);
+
+                  
+
+                  
+
+                  
+
+
+                  
+
+                  return network;
+
+              }
+              drawGraph();
+        </script>
+    
+        <style>#event-object-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 460px;
+    height: 100vh;
+    background: #ffffff;
+    border-right: 1px solid #ddd;
+    box-shadow: 2px 0 12px rgba(0, 0, 0, 0.08);
+    z-index: 99999;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.25s ease-in-out;
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+#event-object-sidebar.collapsed {
+    transform: translateX(-100%);
+}
+
+#event-object-toggle {
+    position: absolute;
+    right: -40px;
+    top: 14px;
+    width: 40px;
+    height: 40px;
+    background: #ffffff;
+    border: 1px solid #ddd;
+    border-left: none;
+    border-radius: 0 8px 8px 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: #5f6368;
+    font-size: 18px;
+}
+
+#event-object-sidebar-header {
+    padding: 14px 16px;
+    border-bottom: 1px solid #eee;
+    background: #f8f9fa;
+    font-weight: 600;
+    color: #202124;
+}
+
+#event-object-summary {
+    padding: 10px 16px;
+    border-bottom: 1px solid #f1f3f4;
+    font-size: 12px;
+    color: #5f6368;
+}
+
+#event-object-filters {
+    padding: 10px 16px;
+    border-bottom: 1px solid #f1f3f4;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.event-object-filter-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.event-object-filter-field label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+    color: #5f6368;
+    text-transform: uppercase;
+}
+
+.event-object-filter-list {
+    border: 1px solid #dadce0;
+    border-radius: 6px;
+    background: #fff;
+    color: #3c4043;
+    font-size: 12px;
+    padding: 6px 8px;
+    min-height: 76px;
+    max-height: 140px;
+    overflow-y: auto;
+}
+
+.event-object-filter-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 4px;
+    color: #3c4043;
+    font-size: 12px;
+}
+
+.event-object-filter-item input[type="checkbox"] {
+    margin: 0;
+}
+
+.event-object-filter-item:last-child {
+    margin-bottom: 0;
+}
+
+.event-object-filter-field select:focus {
+    border-color: #1a73e8;
+}
+
+#event-object-clear-filters {
+    align-self: flex-start;
+    border: 1px solid #dadce0;
+    border-radius: 6px;
+    background: #fff;
+    color: #3c4043;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 10px;
+    cursor: pointer;
+}
+
+#event-object-clear-filters:hover {
+    background: #f8f9fa;
+}
+
+#event-object-clear-filters:focus {
+    outline: none;
+    border-color: #1a73e8;
+}
+
+#event-object-details-title {
+    padding: 10px 16px;
+    border-bottom: 1px solid #f1f3f4;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #5f6368;
+}
+
+#event-object-details {
+    flex: 1;
+    overflow-y: auto;
+}
+
+#event-object-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+}
+
+#event-object-table thead th {
+    position: sticky;
+    top: 0;
+    background: #fff;
+    z-index: 2;
+    text-align: left;
+    color: #5f6368;
+    border-bottom: 2px solid #f1f3f4;
+    padding: 8px 10px;
+    font-weight: 600;
+}
+
+#event-object-table td {
+    border-bottom: 1px solid #f1f3f4;
+    padding: 8px 10px;
+    color: #3c4043;
+    vertical-align: top;
+}
+
+#event-object-table tr:hover {
+    background: #f8f9fa;
+}
+
+#event-object-table tr.event-object-role-row {
+    cursor: pointer;
+}
+
+.evt-badge {
+    font-weight: 600;
+    color: #b06000;
+}
+
+.obj-badge {
+    font-weight: 600;
+    color: #1a73e8;
+}
+
+.role-badge {
+    font-weight: 600;
+    color: #188038;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.stat-line {
+    display: block;
+    color: #70757a;
+    font-size: 10px;
+    margin-top: 2px;
+}
+
+#event-object-empty {
+    padding: 18px;
+    color: #70757a;
+    font-size: 12px;
+    text-align: center;
+}
+</style>
+        <div id="event-object-sidebar">
+    <div id="event-object-toggle" title="Toggle Sidebar">◀</div>
+    <div id="event-object-sidebar-header">OCEL Role Explorer</div>
+    <div id="event-object-filters">
+        <div class="event-object-filter-field">
+            <label for="event-object-activity-filter">Activity</label>
+            <div id="event-object-activity-filter-list" class="event-object-filter-list"></div>
+        </div>
+        <div class="event-object-filter-field">
+            <label for="event-object-object-filter">Object Type</label>
+            <div id="event-object-object-filter-list" class="event-object-filter-list"></div>
+        </div>
+        <button id="event-object-clear-filters" type="button">Clear Filters</button>
+    </div>
+    <div id="event-object-summary">All nodes in the graph are collapsed by default. Select activities and object types to filter the view.</div>
+    <div id="event-object-details-title">Selected Details</div>
+    <div id="event-object-details">
+        <table id="event-object-table">
+            <thead>
+                <tr>
+                    <th style="width: 24%;">Role</th>
+                    <th style="width: 20%;">Activity</th>
+                    <th style="width: 20%;">Object Type</th>
+                    <th style="width: 36%;">Population Stats</th>
+                </tr>
+            </thead>
+            <tbody id="event-object-table-body"></tbody>
+        </table>
+        <div id="event-object-empty">Select an element in the graph to view details.</div>
+    </div>
+</div>
+
+        <script>
+            var eventObjectData = [{"activity":"confirm order","otype":"customers","part_pop":15,"total_pop":15,"earliest_pop":0,"latest_pop":15,"object_role_min_card":103,"object_role_max_card":152,"event_role_min_card":1,"event_role_max_card":1,"min_card":103,"max_card":152},{"activity":"confirm order","otype":"employees","part_pop":5,"total_pop":18,"earliest_pop":5,"latest_pop":5,"object_role_min_card":0,"object_role_max_card":513,"event_role_min_card":1,"event_role_max_card":1,"min_card":0,"max_card":513},{"activity":"confirm order","otype":"items","part_pop":7659,"total_pop":7659,"earliest_pop":0,"latest_pop":0,"object_role_min_card":1,"object_role_max_card":1,"event_role_min_card":1,"event_role_max_card":16,"min_card":1,"max_card":1},{"activity":"confirm order","otype":"orders","part_pop":2000,"total_pop":2000,"earliest_pop":0,"latest_pop":0,"object_role_min_card":1,"object_role_max_card":1,"event_role_min_card":1,"event_role_max_card":1,"min_card":1,"max_card":1},{"activity":"confirm order","otype":"products","part_pop":20,"total_pop":20,"earliest_pop":0,"latest_pop":0,"object_role_min_card":313,"object_role_max_card":391,"event_role_min_card":1,"event_role_max_card":11,"min_card":313,"max_card":391},{"activity":"create package","otype":"employees","part_pop":7,"total_pop":18,"earliest_pop":0,"latest_pop":5,"object_role_min_card":0,"object_role_max_card":177,"event_role_min_card":1,"event_role_max_card":1,"min_card":0,"max_card":177},{"activity":"create package","otype":"items","part_pop":7659,"total_pop":7659,"earliest_pop":0,"latest_pop":0,"object_role_min_card":1,"object_role_max_card":1,"event_role_min_card":1,"event_role_max_card":20,"min_card":1,"max_card":1},{"activity":"create package","otype":"packages","part_pop":1128,"total_pop":1128,"earliest_pop":1128,"latest_pop":0,"object_role_min_card":1,"object_role_max_card":1,"event_role_min_card":1,"event_role_max_card":1,"min_card":1,"max_card":1},{"activity":"create package","otype":"products","part_pop":20,"total_pop":20,"earliest_pop":0,"latest_pop":0,"object_role_min_card":286,"object_role_max_card":352,"event_role_min_card":1,"event_role_max_card":14,"min_card":286,"max_card":352},{"activity":"failed delivery","otype":"employees","part_pop":6,"total_pop":18,"earliest_pop":0,"latest_pop":0,"object_role_min_card":0,"object_role_max_card":67,"event_role_min_card":1,"event_role_max_card":1,"min_card":0,"max_card":67},{"activity":"failed delivery","otype":"items","part_pop":1366,"total_pop":7659,"earliest_pop":0,"latest_pop":0,"object_role_min_card":0,"object_role_max_card":7,"event_role_min_card":1,"event_role_max_card":20,"min_card":0,"max_card":7},{"activity":"failed delivery","otype":"packages","part_pop":214,"total_pop":1128,"earliest_pop":0,"latest_pop":0,"object_role_min_card":0,"object_role_max_card":7,"event_role_min_card":1,"event_role_max_card":1,"min_card":0,"max_card":7},{"activity":"failed delivery","otype":"products","part_pop":20,"total_pop":20,"earliest_pop":0,"latest_pop":0,"object_role_min_card":67,"object_role_max_card":112,"event_role_min_card":1,"event_role_max_card":14,"min_card":67,"max_card":112},{"activity":"item out of stock","otype":"employees","part_pop":7,"total_pop":18,"earliest_pop":0,"latest_pop":0,"object_role_min_card":0,"object_role_max_card":240,"event_role_min_card":1,"event_role_max_card":1,"min_card":0,"max_card":240},{"activity":"item out of stock","otype":"items","part_pop":1544,"total_pop":7659,"earliest_pop":0,"latest_pop":0,"object_role_min_card":0,"object_role_max_card":1,"event_role_min_card":1,"event_role_max_card":1,"min_card":0,"max_card":1},{"activity":"item out of stock","otype":"products","part_pop":20,"total_pop":20,"earliest_pop":0,"latest_pop":0,"object_role_min_card":61,"object_role_max_card":103,"event_role_min_card":1,"event_role_max_card":1,"min_card":61,"max_card":103},{"activity":"package delivered","otype":"employees","part_pop":6,"total_pop":18,"earliest_pop":0,"latest_pop":6,"object_role_min_card":0,"object_role_max_card":208,"event_role_min_card":1,"event_role_max_card":1,"min_card":0,"max_card":208},{"activity":"package delivered","otype":"items","part_pop":7659,"total_pop":7659,"earliest_pop":0,"latest_pop":3381,"object_role_min_card":1,"object_role_max_card":1,"event_role_min_card":1,"event_role_max_card":20,"min_card":1,"max_card":1},{"activity":"package delivered","otype":"packages","part_pop":1128,"total_pop":1128,"earliest_pop":0,"latest_pop":1128,"object_role_min_card":1,"object_role_max_card":1,"event_role_min_card":1,"event_role_max_card":1,"min_card":1,"max_card":1},{"activity":"package delivered","otype":"products","part_pop":20,"total_pop":20,"earliest_pop":0,"latest_pop":10,"object_role_min_card":286,"object_role_max_card":352,"event_role_min_card":1,"event_role_max_card":14,"min_card":286,"max_card":352},{"activity":"pay order","otype":"items","part_pop":7659,"total_pop":7659,"earliest_pop":0,"latest_pop":4278,"object_role_min_card":1,"object_role_max_card":1,"event_role_min_card":1,"event_role_max_card":16,"min_card":1,"max_card":1},{"activity":"pay order","otype":"orders","part_pop":2000,"total_pop":2000,"earliest_pop":0,"latest_pop":2000,"object_role_min_card":1,"object_role_max_card":1,"event_role_min_card":1,"event_role_max_card":1,"min_card":1,"max_card":1},{"activity":"pay order","otype":"products","part_pop":20,"total_pop":20,"earliest_pop":0,"latest_pop":10,"object_role_min_card":313,"object_role_max_card":391,"event_role_min_card":1,"event_role_max_card":11,"min_card":313,"max_card":391},{"activity":"payment reminder","otype":"items","part_pop":1713,"total_pop":7659,"earliest_pop":0,"latest_pop":0,"object_role_min_card":0,"object_role_max_card":4,"event_role_min_card":1,"event_role_max_card":13,"min_card":0,"max_card":4},{"activity":"payment reminder","otype":"orders","part_pop":443,"total_pop":2000,"earliest_pop":0,"latest_pop":0,"object_role_min_card":0,"object_role_max_card":4,"event_role_min_card":1,"event_role_max_card":1,"min_card":0,"max_card":4},{"activity":"payment reminder","otype":"products","part_pop":20,"total_pop":20,"earliest_pop":0,"latest_pop":0,"object_role_min_card":82,"object_role_max_card":126,"event_role_min_card":1,"event_role_max_card":11,"min_card":82,"max_card":126},{"activity":"pick item","otype":"employees","part_pop":7,"total_pop":18,"earliest_pop":7,"latest_pop":0,"object_role_min_card":0,"object_role_max_card":1172,"event_role_min_card":1,"event_role_max_card":1,"min_card":0,"max_card":1172},{"activity":"pick item","otype":"items","part_pop":7659,"total_pop":7659,"earliest_pop":0,"latest_pop":0,"object_role_min_card":1,"object_role_max_card":1,"event_role_min_card":1,"event_role_max_card":1,"min_card":1,"max_card":1},{"activity":"pick item","otype":"products","part_pop":20,"total_pop":20,"earliest_pop":0,"latest_pop":0,"object_role_min_card":343,"object_role_max_card":433,"event_role_min_card":1,"event_role_max_card":1,"min_card":343,"max_card":433},{"activity":"place order","otype":"customers","part_pop":15,"total_pop":15,"earliest_pop":15,"latest_pop":0,"object_role_min_card":103,"object_role_max_card":152,"event_role_min_card":1,"event_role_max_card":1,"min_card":103,"max_card":152},{"activity":"place order","otype":"items","part_pop":7659,"total_pop":7659,"earliest_pop":7659,"latest_pop":0,"object_role_min_card":1,"object_role_max_card":1,"event_role_min_card":1,"event_role_max_card":16,"min_card":1,"max_card":1},{"activity":"place order","otype":"orders","part_pop":2000,"total_pop":2000,"earliest_pop":2000,"latest_pop":0,"object_role_min_card":1,"object_role_max_card":1,"event_role_min_card":1,"event_role_max_card":1,"min_card":1,"max_card":1},{"activity":"place order","otype":"products","part_pop":20,"total_pop":20,"earliest_pop":20,"latest_pop":0,"object_role_min_card":313,"object_role_max_card":391,"event_role_min_card":1,"event_role_max_card":11,"min_card":313,"max_card":391},{"activity":"reorder item","otype":"employees","part_pop":7,"total_pop":18,"earliest_pop":0,"latest_pop":0,"object_role_min_card":0,"object_role_max_card":238,"event_role_min_card":1,"event_role_max_card":1,"min_card":0,"max_card":238},{"activity":"reorder item","otype":"items","part_pop":1544,"total_pop":7659,"earliest_pop":0,"latest_pop":0,"object_role_min_card":0,"object_role_max_card":1,"event_role_min_card":1,"event_role_max_card":1,"min_card":0,"max_card":1},{"activity":"reorder item","otype":"products","part_pop":20,"total_pop":20,"earliest_pop":0,"latest_pop":0,"object_role_min_card":61,"object_role_max_card":103,"event_role_min_card":1,"event_role_max_card":1,"min_card":61,"max_card":103},{"activity":"send package","otype":"employees","part_pop":13,"total_pop":18,"earliest_pop":6,"latest_pop":2,"object_role_min_card":0,"object_role_max_card":214,"event_role_min_card":1,"event_role_max_card":2,"min_card":0,"max_card":214},{"activity":"send package","otype":"items","part_pop":7659,"total_pop":7659,"earliest_pop":0,"latest_pop":0,"object_role_min_card":1,"object_role_max_card":1,"event_role_min_card":1,"event_role_max_card":20,"min_card":1,"max_card":1},{"activity":"send package","otype":"packages","part_pop":1128,"total_pop":1128,"earliest_pop":0,"latest_pop":0,"object_role_min_card":1,"object_role_max_card":1,"event_role_min_card":1,"event_role_max_card":1,"min_card":1,"max_card":1},{"activity":"send package","otype":"products","part_pop":20,"total_pop":20,"earliest_pop":0,"latest_pop":0,"object_role_min_card":286,"object_role_max_card":352,"event_role_min_card":1,"event_role_max_card":14,"min_card":286,"max_card":352}];
+            var eventObjectSidebar = document.getElementById('event-object-sidebar');
+var eventObjectToggle = document.getElementById('event-object-toggle');
+var eventObjectTitle = document.getElementById('event-object-details-title');
+var eventObjectTableBody = document.getElementById('event-object-table-body');
+var eventObjectEmpty = document.getElementById('event-object-empty');
+var activityFilterList = document.getElementById('event-object-activity-filter-list');
+var objectFilterList = document.getElementById('event-object-object-filter-list');
+var clearFiltersButton = document.getElementById('event-object-clear-filters');
+var physicsSettleToken = 0;
+var filterState = {
+    activities: [],
+    objects: []
+};
+
+function configureDynamicNetwork() {
+    if (typeof network === 'undefined' || !network || typeof network.setOptions !== 'function') {
+        return;
+    }
+
+    network.setOptions({
+        physics: {
+            enabled: false,
+            solver: 'barnesHut',
+            barnesHut: {
+                gravitationalConstant: -5200,
+                centralGravity: 0.26,
+                springLength: 95,
+                springConstant: 0.07,
+                damping: 0.84,
+                avoidOverlap: 0.65
+            },
+            maxVelocity: 4,
+            minVelocity: 0.45,
+            timestep: 0.3,
+            stabilization: {
+                enabled: true,
+                iterations: 240,
+                updateInterval: 25,
+                onlyDynamicEdges: false,
+                fit: true
+            }
+        },
+        interaction: {
+            dragNodes: true,
+            dragView: true,
+            zoomView: true
+        },
+        edges: {
+            arrows: {
+                to: { enabled: false },
+                from: { enabled: false }
+            },
+            smooth: {
+                enabled: false
+            }
+        }
+    });
+}
+
+function runPhysicsSettleBurst() {
+    if (typeof network === 'undefined' || !network || typeof network.setOptions !== 'function') {
+        return;
+    }
+
+    physicsSettleToken += 1;
+    var currentToken = physicsSettleToken;
+
+    network.setOptions({ physics: { enabled: true } });
+
+    if (typeof network.stabilize === 'function') {
+        network.stabilize(180);
+    }
+
+    if (typeof network.once === 'function') {
+        network.once('stabilized', function() {
+            if (currentToken !== physicsSettleToken) return;
+            network.setOptions({ physics: { enabled: false } });
+        });
+    }
+
+    setTimeout(function() {
+        if (currentToken !== physicsSettleToken) return;
+        network.setOptions({ physics: { enabled: false } });
+    }, 1200);
+}
+
+function normalizeRoleNodeAppearance() {
+    if (
+        typeof network === 'undefined' ||
+        !network ||
+        !network.body ||
+        !network.body.data ||
+        !network.body.data.nodes
+    ) {
+        return;
+    }
+
+    var nodeIds = network.body.data.nodes.getIds();
+    var updates = [];
+
+    nodeIds.forEach(function(nodeId) {
+        var nodeIdStr = String(nodeId);
+        if (!nodeIdStr.startsWith('role::')) return;
+
+        var parsedRole = parseRoleKey(nodeIdStr.replace('role::', ''));
+        var roleLabel = parsedRole ? formatRoleDisplay(parsedRole.activity, parsedRole.otype) : nodeIdStr;
+
+        updates.push({
+            id: nodeId,
+            shape: 'circle',
+            label: roleLabel,
+            margin: 2,
+            font: { size: 8, face: 'Arial', color: '#1f4f2b' }
+        });
+    });
+
+    if (updates.length > 0) {
+        network.body.data.nodes.update(updates);
+    }
+}
+
+function getRoleKey(activity, otype) {
+    return String(activity) + '::' + String(otype);
+}
+
+function parseRoleKey(roleKey) {
+    if (!roleKey) return null;
+    var splitIdx = roleKey.lastIndexOf('::');
+    if (splitIdx < 0) return null;
+    return {
+        activity: roleKey.substring(0, splitIdx),
+        otype: roleKey.substring(splitIdx + 2)
+    };
+}
+
+function normalizeRoleToken(value) {
+    return String(value || '').trim();
+}
+
+function formatRoleDisplay(activity, otype) {
+    var activityTokens = normalizeRoleToken(activity)
+        .split(/[^A-Za-z0-9]+/)
+        .filter(function(token) { return token.length > 0; });
+    var objectTokens = normalizeRoleToken(otype)
+        .split(/[^A-Za-z0-9]+/)
+        .filter(function(token) { return token.length > 0; });
+
+    var activityCode = '';
+    if (activityTokens.length >= 2) {
+        activityCode = activityTokens[0].charAt(0) + activityTokens[1].charAt(0);
+    } else if (activityTokens.length === 1) {
+        activityCode = activityTokens[0].slice(0, 2);
+    }
+    if (activityCode.length < 2) {
+        activityCode = (activityCode + 'X').slice(0, 2);
+    }
+
+    var objectCode = objectTokens.length > 0 ? objectTokens[0].charAt(0) : 'X';
+    return 'Role_' + activityCode.toUpperCase() + '_' + objectCode.toUpperCase();
+}
+
+function labelSizeForHex(label, fontSize, padding, minWidth, minHeight) {
+    var lines = String(label || '').split('\n');
+    if (lines.length === 0) {
+        lines = [''];
+    }
+
+    var longestLine = lines.reduce(function(maxLen, line) {
+        return Math.max(maxLen, String(line).length);
+    }, 0);
+    var lineCount = Math.max(lines.length, 1);
+
+    var approxCharWidth = fontSize * 0.72;
+    var approxLineHeight = fontSize * 1.35;
+
+    var width = Math.ceil((longestLine * approxCharWidth) + (padding * 2) + 24);
+    var height = Math.ceil((lineCount * approxLineHeight) + (padding * 2) + 10);
+
+    return {
+        widthConstraint: { minimum: Math.max(width, minWidth) },
+        heightConstraint: { minimum: Math.max(height, minHeight) }
+    };
+}
+
+function hideAllGraphElements() {
+    if (
+        typeof network === 'undefined' ||
+        !network.body ||
+        !network.body.data ||
+        !network.body.data.edges ||
+        !network.body.data.nodes
+    ) {
+        return;
+    }
+
+    var allNodeIds = network.body.data.nodes.getIds();
+    allNodeIds.forEach(function(nodeId) {
+        network.body.data.nodes.update({ id: nodeId, hidden: true });
+    });
+
+    var allEdgeIds = network.body.data.edges.getIds();
+    allEdgeIds.forEach(function(edgeId) {
+        network.body.data.edges.update({ id: edgeId, hidden: true });
+    });
+}
+
+function hasActiveFilter() {
+    var selection = buildSelection();
+    return selection.activities.length > 0 || selection.objects.length > 0;
+}
+
+function setFilterSelection(filterType, values) {
+    var valueSet = {};
+    (values || []).forEach(function(v) {
+        valueSet[String(v)] = true;
+    });
+    filterState[filterType] = Object.keys(valueSet).sort();
+}
+
+function getFilterSelection(filterType) {
+    return (filterState[filterType] || []).slice();
+}
+
+function buildFilterItems(listEl, values, selectedValues, labelFn, filterType) {
+    if (!listEl) return;
+    var selectedSet = {};
+    (selectedValues || []).forEach(function(v) {
+        selectedSet[String(v)] = true;
+    });
+
+    listEl.innerHTML = '';
+
+    values.forEach(function(value) {
+        var item = document.createElement('label');
+        item.className = 'event-object-filter-item';
+
+        var checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.value = value;
+        checkbox.checked = Boolean(selectedSet[value]);
+
+        checkbox.addEventListener('change', function() {
+            var next = getFilterSelection(filterType);
+            var idx = next.indexOf(value);
+            if (checkbox.checked && idx < 0) {
+                next.push(value);
+            }
+            if (!checkbox.checked && idx >= 0) {
+                next.splice(idx, 1);
+            }
+            setFilterSelection(filterType, next);
+            applyGraphFilter();
+        });
+
+        var text = document.createElement('span');
+        text.textContent = labelFn ? labelFn(value) : value;
+
+        item.appendChild(checkbox);
+        item.appendChild(text);
+        listEl.appendChild(item);
+    });
+}
+
+function buildSelection() {
+    return {
+        activities: getFilterSelection('activities'),
+        objects: getFilterSelection('objects')
+    };
+}
+
+function filterRowsBySelection(selection) {
+    var activitySet = {};
+    var objectSet = {};
+
+    (selection.activities || []).forEach(function(v) { activitySet[v] = true; });
+    (selection.objects || []).forEach(function(v) { objectSet[v] = true; });
+
+    var hasActivityFilter = (selection.activities || []).length > 0;
+    var hasObjectFilter = (selection.objects || []).length > 0;
+
+    return eventObjectData.filter(function(row) {
+        if (hasActivityFilter && !activitySet[row.activity]) {
+            return false;
+        }
+        if (hasObjectFilter && !objectSet[row.otype]) {
+            return false;
+        }
+        return true;
+    });
+}
+
+function getFilteredRows() {
+    return filterRowsBySelection(buildSelection());
+}
+
+function setOptionsFromValues(selectEl, values, labelFn, selectedValues) {
+    buildFilterItems(selectEl, values, selectedValues, labelFn, 'activities');
+}
+
+function updateFilterOptions() {
+    if (!activityFilterList || !objectFilterList) {
+        return;
+    }
+
+    var currentSelection = buildSelection();
+
+    var rowsForActivity = filterRowsBySelection({
+        activities: [],
+        objects: currentSelection.objects
+    });
+    var rowsForObject = filterRowsBySelection({
+        activities: currentSelection.activities,
+        objects: []
+    });
+
+    var activityValues = Array.from(new Set(rowsForActivity.map(function(r) { return r.activity; }))).sort();
+    var objectValues = Array.from(new Set(rowsForObject.map(function(r) { return r.otype; }))).sort();
+
+    var validActivitySelection = currentSelection.activities.filter(function(value) {
+        return activityValues.indexOf(value) >= 0;
+    });
+    var validObjectSelection = currentSelection.objects.filter(function(value) {
+        return objectValues.indexOf(value) >= 0;
+    });
+
+    setFilterSelection('activities', validActivitySelection);
+    setFilterSelection('objects', validObjectSelection);
+
+    buildFilterItems(activityFilterList, activityValues, validActivitySelection, function(value) { return value; }, 'activities');
+    buildFilterItems(objectFilterList, objectValues, validObjectSelection, function(value) { return value; }, 'objects');
+}
+
+function setGraphVisibleForRows(rows) {
+    hideAllGraphElements();
+    if (!rows || rows.length === 0) {
+        return;
+    }
+
+    var visibleNodeIds = {};
+    var visibleEdgeIds = {};
+    var dynamicNodeUpdates = [];
+    var dynamicEdgeUpdates = [];
+
+    rows.forEach(function(row) {
+        var activity = row.activity;
+        var otype = row.otype;
+        var earliest = row.earliest_pop != null ? row.earliest_pop : 0;
+        var latest = row.latest_pop != null ? row.latest_pop : 0;
+        var total = row.total_pop != null ? row.total_pop : 0;
+        var part = row.part_pop != null ? row.part_pop : 0;
+        var roleLabel = formatRoleDisplay(activity, otype);
+        var earliestLabel = 'Earliest\n' + String(earliest) + '/' + String(part);
+        var latestLabel = 'Latest\n' + String(latest) + '/' + String(part);
+
+        var roleId = 'role::' + activity + '::' + otype;
+        var earliestSubroleId = 'subrole::earliest::' + activity + '::' + otype;
+        var latestSubroleId = 'subrole::latest::' + activity + '::' + otype;
+
+        dynamicNodeUpdates.push({
+            id: roleId,
+            label: roleLabel,
+            shape: 'circle',
+            margin: 2,
+            font: { size: 8, face: 'Arial', color: '#1f4f2b' }
+        });
+
+        dynamicNodeUpdates.push({
+            id: earliestSubroleId,
+            label: earliestLabel,
+            shape: 'circle',
+            color: { background: '#e6f4ea', border: '#188038', highlight: { background: '#d7f1dd', border: '#188038' } },
+            borderWidth: 2,
+            font: { size: 7, face: 'Arial', color: '#0f5a24' },
+            margin: 2,
+            group: 'subrole'
+        });
+
+        dynamicNodeUpdates.push({
+            id: latestSubroleId,
+            label: latestLabel,
+            shape: 'circle',
+            color: { background: '#fce8e6', border: '#c5221f', highlight: { background: '#f9dedc', border: '#c5221f' } },
+            borderWidth: 2,
+            font: { size: 7, face: 'Arial', color: '#8b1d1a' },
+            margin: 2,
+            group: 'subrole'
+        });
+
+        dynamicEdgeUpdates.push({
+            id: 'edge::role_subrole::earliest::' + activity + '::' + otype,
+            from: roleId,
+            to: earliestSubroleId,
+            label: String(earliest) + '/' + String(part),
+            color: { color: '#34a853', highlight: '#188038' },
+            font: { align: 'horizontal', size: 10, background: '#fafafa', strokeWidth: 1, strokeColor: '#dddddd' },
+            width: 1.3,
+            length: 28
+        });
+
+        dynamicEdgeUpdates.push({
+            id: 'edge::role_subrole::latest::' + activity + '::' + otype,
+            from: roleId,
+            to: latestSubroleId,
+            label: String(latest) + '/' + String(part),
+            color: { color: '#ea4335', highlight: '#c5221f' },
+            font: { align: 'horizontal', size: 10, background: '#fafafa', strokeWidth: 1, strokeColor: '#dddddd' },
+            width: 1.3,
+            length: 28
+        });
+
+        visibleNodeIds['event::' + activity] = true;
+        visibleNodeIds[roleId] = true;
+        visibleNodeIds['object::' + otype] = true;
+        visibleNodeIds[earliestSubroleId] = true;
+        visibleNodeIds[latestSubroleId] = true;
+
+        visibleEdgeIds['edge::event_role::' + activity + '::' + otype] = true;
+        visibleEdgeIds['edge::role_object::' + activity + '::' + otype] = true;
+        visibleEdgeIds['edge::role_subrole::earliest::' + activity + '::' + otype] = true;
+        visibleEdgeIds['edge::role_subrole::latest::' + activity + '::' + otype] = true;
+    });
+
+    var nodeUpdates = Object.keys(visibleNodeIds).map(function(nodeId) {
+        return {
+            id: nodeId,
+            hidden: false
+        };
+    });
+
+    var edgeUpdates = Object.keys(visibleEdgeIds).map(function(edgeId) {
+        var isRoleObjectEdge = String(edgeId).startsWith('edge::role_object::');
+        var isRoleSubroleEdge = String(edgeId).startsWith('edge::role_subrole::');
+        return {
+            id: edgeId,
+            hidden: false,
+            length: isRoleSubroleEdge ? 28 : (isRoleObjectEdge ? 75 : 110),
+            arrows: { to: { enabled: false }, from: { enabled: false } }
+        };
+    });
+
+    if (nodeUpdates.length > 0 && network && network.body && network.body.data && network.body.data.nodes) {
+        network.body.data.nodes.update(nodeUpdates);
+        if (dynamicNodeUpdates.length > 0) {
+            network.body.data.nodes.update(dynamicNodeUpdates);
+        }
+    }
+
+    if (edgeUpdates.length > 0 && network && network.body && network.body.data && network.body.data.edges) {
+        network.body.data.edges.update(edgeUpdates);
+        if (dynamicEdgeUpdates.length > 0) {
+            network.body.data.edges.update(dynamicEdgeUpdates);
+        }
+    }
+}
+
+function applyGraphFilter() {
+    updateFilterOptions();
+    var filteredRows = getFilteredRows();
+    renderEventObjectRows(hasActiveFilter() ? 'Filtered Roles' : 'All Roles', filteredRows);
+
+    if (!hasActiveFilter()) {
+        hideAllGraphElements();
+        if (typeof network !== 'undefined' && network && typeof network.setOptions === 'function') {
+            network.setOptions({ physics: { enabled: false } });
+        }
+        return;
+    }
+
+    setGraphVisibleForRows(filteredRows);
+    runPhysicsSettleBurst();
+}
+
+function populateFilterOptions() {
+    updateFilterOptions();
+}
+
+function syncFiltersFromRole(activity, otype) {
+    setFilterSelection('activities', [activity]);
+    setFilterSelection('objects', [otype]);
+}
+
+function clearAllFilters() {
+    setFilterSelection('activities', []);
+    setFilterSelection('objects', []);
+    applyGraphFilter();
+}
+
+function renderEventObjectRows(title, rows) {
+    eventObjectTitle.textContent = title;
+    eventObjectTableBody.innerHTML = '';
+    if (!rows || rows.length === 0) {
+        eventObjectEmpty.style.display = 'block';
+        return;
+    }
+    eventObjectEmpty.style.display = 'none';
+
+    rows.forEach(function(row) {
+        var tr = document.createElement('tr');
+        var roleKey = getRoleKey(row.activity, row.otype);
+        tr.className = 'event-object-role-row';
+        tr.dataset.roleKey = roleKey;
+        var part = String(row.part_pop) + '/' + String(row.total_pop);
+        var earliest = String(row.earliest_pop) + '/' + String(row.part_pop);
+        var latest = String(row.latest_pop) + '/' + String(row.part_pop);
+        var objectRoleMin = row.object_role_min_card != null ? row.object_role_min_card : row.min_card;
+        var objectRoleMax = row.object_role_max_card != null ? row.object_role_max_card : row.max_card;
+        var eventRoleMin = row.event_role_min_card != null ? row.event_role_min_card : row.min_card;
+        var eventRoleMax = row.event_role_max_card != null ? row.event_role_max_card : row.max_card;
+        var objectRoleCard = String(objectRoleMin) + '..' + String(objectRoleMax);
+        var eventRoleCard = String(eventRoleMin) + '..' + String(eventRoleMax);
+        var roleDisplay = formatRoleDisplay(row.activity, row.otype);
+        tr.innerHTML = `
+            <td><span class="role-badge">${roleDisplay}</span></td>
+            <td><span class="evt-badge">${row.activity}</span></td>
+            <td><span class="obj-badge">${row.otype}</span></td>
+            <td>
+                <span class="stat-line">Participation: ${part}</span>
+                <span class="stat-line">Earliest: ${earliest}</span>
+                <span class="stat-line">Latest: ${latest}</span>
+                <span class="stat-line">Global Card: ${objectRoleCard}</span>
+                <span class="stat-line">Individual Card: ${eventRoleCard}</span>
+            </td>
+        `;
+
+        tr.addEventListener('click', function() {
+            syncFiltersFromRole(row.activity, row.otype);
+            applyGraphFilter();
+        });
+
+        eventObjectTableBody.appendChild(tr);
+    });
+
+    if (eventObjectSidebar.classList.contains('collapsed')) {
+        eventObjectSidebar.classList.remove('collapsed');
+        eventObjectToggle.textContent = '◀';
+    }
+}
+
+eventObjectToggle.addEventListener('click', function() {
+    eventObjectSidebar.classList.toggle('collapsed');
+    eventObjectToggle.textContent = eventObjectSidebar.classList.contains('collapsed') ? '▶' : '◀';
+});
+
+if (clearFiltersButton) {
+    clearFiltersButton.addEventListener('click', clearAllFilters);
+}
+
+populateFilterOptions();
+applyGraphFilter();
+
+var waitNetwork = setInterval(function() {
+    if (typeof network === 'undefined') return;
+    clearInterval(waitNetwork);
+    normalizeRoleNodeAppearance();
+    configureDynamicNetwork();
+    hideAllGraphElements();
+}, 200);
+
+        </script>
+        
+</body>
+</html>
